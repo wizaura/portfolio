@@ -666,7 +666,7 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
   return (
     <div
       ref={mountRef}
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[78%] overflow-hidden sm:h-full"
       aria-hidden="true"
     />
   );
