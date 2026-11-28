@@ -448,7 +448,8 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
       };
 
       const isMobile = container!.clientWidth < 768;
-      const imageAspect = texture.image.width / texture.image.height;
+      const image = texture.image as HTMLImageElement;
+      const imageAspect = image.width / image.height;
 
       edgeMargin = isMobile ? 0.8 : 1.1;
 
