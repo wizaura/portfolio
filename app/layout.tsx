@@ -43,7 +43,7 @@ export default function RootLayout({
         className={`${spaceGrotesk.variable} ${inter.variable} ${spaceMono.variable}`}
       >
         <SmoothScrollProvider>
-          <div className="relative min-h-screen bg-[#071426]">
+          <div className="relative sm:min-h-screen bg-[#071426]">
             <div
               aria-hidden="true"
               className="pointer-events-none fixed inset-0 z-0 bg-[#071426]"
