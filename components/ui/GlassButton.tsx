@@ -1,10 +1,7 @@
 
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import {
   useRef,
@@ -88,7 +85,7 @@ function useGlassSurface<T extends HTMLElement>() {
 }
 
 /* --------------------------------------------------
-   GLASS STYLE
+   CLEAR GLASS STYLE
 -------------------------------------------------- */
 
 function glassStyle(
@@ -102,30 +99,30 @@ function glassStyle(
 
     borderRadius: radius,
 
+    // Transparent glass body.
     background: `
       linear-gradient(
         145deg,
-        rgba(255,255,255,0.17) 0%,
-        rgba(255,255,255,0.065) 30%,
-        rgba(16,54,91,0.48) 100%
-      ),
-      rgba(7,20,38,0.76)
+        rgba(255,255,255,0.16) 0%,
+        rgba(255,255,255,0.045) 35%,
+        rgba(72,184,255,0.035) 100%
+      )
     `,
 
-    border: "1px solid rgba(190,225,255,0.32)",
+    border: "1px solid rgba(210,235,255,0.48)",
 
     boxShadow: `
-      inset 0 1px 0 rgba(255,255,255,0.58),
-      inset 0 -1px 0 rgba(120,190,255,0.22),
-      inset 1px 0 0 rgba(255,255,255,0.14),
-      0 8px 30px rgba(0,8,24,0.38),
-      0 0 28px color-mix(in srgb, ${color} 12%, transparent)
+      inset 0 1px 0 rgba(255,255,255,0.72),
+      inset 0 -1px 0 rgba(255,255,255,0.12),
+      inset 1px 0 0 rgba(255,255,255,0.18),
+      0 8px 28px rgba(0,8,24,0.22),
+      0 0 22px color-mix(in srgb, ${color} 12%, transparent)
     `,
   } as CSSProperties;
 }
 
 /* --------------------------------------------------
-   POLISHED GLASS SURFACE
+   SINGLE CLEAR GLASS SURFACE
 -------------------------------------------------- */
 
 function GlassSurface({
@@ -140,41 +137,41 @@ function GlassSurface({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
     >
-      {/* Glass body */}
+      {/* Natural glass tint */}
       <span
         className="absolute inset-0"
         style={{
           background: `
             linear-gradient(
               135deg,
-              rgba(255,255,255,0.12),
-              transparent 32%,
-              rgba(72,184,255,0.045) 72%,
-              rgba(255,255,255,0.07)
+              rgba(255,255,255,0.10),
+              transparent 40%,
+              rgba(72,184,255,0.035) 80%,
+              rgba(255,255,255,0.055)
             )
           `,
         }}
       />
 
-      {/* Pointer reflection */}
+      {/* Moving pointer reflection */}
       <span
         className="absolute inset-0 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
         style={{
           background:
-            "radial-gradient(260px circle at var(--mx) var(--my), rgba(210,240,255,0.2), transparent 72%)",
+            "radial-gradient(220px circle at var(--mx) var(--my), rgba(220,245,255,0.16), transparent 72%)",
         }}
       />
 
-      {/* Top reflection */}
+      {/* Top polished reflection */}
       <span
-        className="absolute inset-x-0 top-0 h-[45%]"
+        className="absolute inset-x-0 top-0 h-[40%]"
         style={{
           background:
-            "linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.025) 45%, transparent)",
+            "linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.025) 55%, transparent)",
         }}
       />
 
-      {/* Moving light reflection */}
+      {/* Moving reflection */}
       <motion.span
         initial={false}
         animate={reducedMotion ? { x: "0%" } : { x: "160%" }}
@@ -188,22 +185,22 @@ function GlassSurface({
                 ease: "easeInOut",
               }
         }
-        className="absolute -inset-y-[50%] left-0 w-[30%] -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/[0.10] to-transparent"
+        className="absolute -inset-y-[50%] left-0 w-[25%] -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/[0.12] to-transparent"
       />
 
       {/* Blue edge illumination */}
       <span
-        className="absolute inset-0 opacity-60"
+        className="absolute inset-0 opacity-50"
         style={{
           background:
-            "linear-gradient(115deg, rgba(72,184,255,0.12), transparent 35%, transparent 70%, rgba(72,184,255,0.10))",
+            "linear-gradient(115deg, rgba(72,184,255,0.12), transparent 35%, transparent 70%, rgba(72,184,255,0.12))",
         }}
       />
 
-      {/* Fine inner edge */}
-      <span className="absolute inset-[1px] rounded-[inherit] border border-white/[0.09]" />
+      {/* Inner glass edge */}
+      <span className="absolute inset-[1px] rounded-[inherit] border border-white/[0.12]" />
 
-      {/* Subtle organic edge highlight */}
+      {/* Fine edge highlight */}
       <svg
         className="absolute inset-0 size-full"
         viewBox="0 0 300 100"
@@ -243,19 +240,19 @@ function GlassSurface({
           rx="8"
           ry="8"
           fill="none"
-          stroke="rgba(220,242,255,0.28)"
+          stroke="rgba(230,247,255,0.38)"
           strokeWidth="0.7"
           filter={`url(#${id})`}
           vectorEffect="non-scaling-stroke"
         />
       </svg>
 
-      {/* Bottom blue reflection */}
+      {/* Bottom light reflection */}
       <span
-        className="absolute inset-x-0 bottom-0 h-[35%]"
+        className="absolute inset-x-0 bottom-0 h-[25%]"
         style={{
           background:
-            "linear-gradient(0deg, rgba(32,140,255,0.11), transparent)",
+            "linear-gradient(0deg, rgba(72,184,255,0.10), transparent)",
         }}
       />
     </span>
@@ -268,9 +265,9 @@ function GlassSurface({
 
 const SURFACE_CLASS = [
   "group isolate relative overflow-hidden",
-  "border backdrop-blur-2xl backdrop-saturate-150",
+  "border backdrop-blur-[2px] backdrop-saturate-150",
   "transition-all duration-300",
-  "hover:border-white/50",
+  "hover:border-white/70",
   "focus-visible:outline-none",
   "focus-visible:ring-2 focus-visible:ring-[#48B8FF]/70",
   "focus-visible:ring-offset-2 focus-visible:ring-offset-[#071426]",
@@ -315,7 +312,7 @@ export default function GlassButton({
         reducedMotion={reduce}
       />
 
-      <span className="relative z-10 inline-flex items-center gap-3 font-semibold text-white [text-shadow:0_2px_8px_rgba(0,8,24,0.9)]">
+      <span className="relative z-10 inline-flex items-center gap-3 font-semibold text-white [text-shadow:0_2px_8px_rgba(0,8,24,0.85)]">
         {children}
 
         {icon && (
@@ -421,7 +418,6 @@ export function GlassPanel({
         reducedMotion={reduce}
       />
 
-      {/* Content layout is independent of the glass surface */}
       <div
         className={[
           "relative z-10 min-w-0",
