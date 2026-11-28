@@ -1,26 +1,194 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #071426;
+  --surface: #142D4E;
+  --accent: #48B8FF;
+
+  --foreground: #F0F6FF;
+  --muted: #91A8C3;
+  --border: rgba(72, 184, 255, 0.16);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: auto;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #48B8FF;
+  color: #071426;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cosmic-glow {
+  background: radial-gradient(
+    circle,
+    rgba(72, 184, 255, 0.18) 0%,
+    rgba(72, 184, 255, 0.04) 40%,
+    transparent 72%
+  );
+}
+
+.glass-panel {
+  background: rgba(20, 45, 78, 0.32);
+  border: 1px solid rgba(72, 184, 255, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+.text-gradient {
+  background: linear-gradient(
+    110deg,
+    #ffffff 10%,
+    #b7e5ff 50%,
+    #48b8ff 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* =========================================
+   MIDNIGHT GALAXY STARFIELD
+========================================= */
+
+.starfield-bg {
+  overflow: hidden;
+
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,0.9) 99%, transparent),
+    radial-gradient(1px 1px at 22% 75%, rgba(174,220,255,0.8) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 38% 28%, rgba(255,255,255,0.8) 99%, transparent),
+    radial-gradient(1px 1px at 51% 83%, rgba(255,255,255,0.65) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 67% 16%, rgba(174,220,255,0.9) 99%, transparent),
+    radial-gradient(1px 1px at 79% 62%, rgba(255,255,255,0.8) 99%, transparent),
+    radial-gradient(1px 1px at 92% 35%, rgba(255,255,255,0.75) 99%, transparent),
+    radial-gradient(1px 1px at 15% 45%, rgba(174,220,255,0.6) 99%, transparent),
+    radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.65) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 88% 88%, rgba(255,255,255,0.8) 99%, transparent);
+
+  background-size:
+    320px 320px,
+    420px 420px,
+    500px 500px,
+    360px 360px,
+    480px 480px,
+    390px 390px,
+    450px 450px,
+    520px 520px,
+    400px 400px,
+    550px 550px;
+
+  opacity: 0.8;
+}
+
+/* Larger, softly glowing stars */
+.starfield-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    radial-gradient(2px 2px at 18% 22%, #ffffff 50%, transparent 100%),
+    radial-gradient(2px 2px at 72% 38%, #b7e5ff 50%, transparent 100%),
+    radial-gradient(2px 2px at 84% 76%, #ffffff 50%, transparent 100%),
+    radial-gradient(2px 2px at 43% 12%, #b7e5ff 50%, transparent 100%);
+
+  background-size:
+    650px 650px,
+    750px 750px,
+    600px 600px,
+    800px 800px;
+
+  background-position: center;
+  animation: star-twinkle 5s ease-in-out infinite alternate;
+}
+
+/* Distant blue nebula glow */
+.starfield-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(
+      ellipse at 70% 35%,
+      rgba(45, 125, 190, 0.10),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 20% 80%,
+      rgba(50, 95, 160, 0.10),
+      transparent 40%
+    );
+
+  filter: blur(35px);
+}
+
+@keyframes star-twinkle {
+  from {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0.95;
+    transform: scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield-bg::before {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
