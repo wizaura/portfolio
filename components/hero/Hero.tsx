@@ -11,7 +11,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="midnight-hero relative isolate min-h-[100svh] overflow-hidden bg-[#071426]"
+      className="midnight-hero relative isolate sm:min-h-[100svh] overflow-hidden bg-[#071426]"
     >
       <GlassUniverse />
 
