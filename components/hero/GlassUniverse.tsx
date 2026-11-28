@@ -428,6 +428,7 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
 
     function buildGlass(texture: THREE.Texture) {
       const aspect = container!.clientWidth / container!.clientHeight;
+      const isMobile = container!.clientWidth < 768;
 
       const width = Math.max(10, 10 * aspect);
       const height = 10;
@@ -447,7 +448,6 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
         bottom: -height / 2,
       };
 
-      const isMobile = container!.clientWidth < 768;
       const image = texture.image as HTMLImageElement;
       const imageAspect = image.width / image.height;
 
@@ -471,8 +471,10 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
         bottom: -outerHeight / 2,
       };
 
-      const columns = Math.min(16, Math.max(10, Math.round(width * 1.5)));
-      const rows = 9;
+      const columns = isMobile
+        ? 7
+        : Math.min(16, Math.max(10, Math.round(width * 1.5)));
+      const rows = isMobile ? 6 : 9;
 
       const grid: THREE.Vector2[][] = [];
 

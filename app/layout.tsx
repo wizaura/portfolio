@@ -8,6 +8,7 @@ import {
 
 import "./globals.css";
 import SmoothScrollProvider from "@/providers/SmoothScrollProvider";
+import HeroNavigation from "@/components/hero/HeroNavigation";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
@@ -42,7 +43,20 @@ export default function RootLayout({
         className={`${spaceGrotesk.variable} ${inter.variable} ${spaceMono.variable}`}
       >
         <SmoothScrollProvider>
-          {children}
+          <div className="relative min-h-screen bg-[#071426]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-0 bg-[#071426]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(7,20,38,0.34), rgba(7,20,38,0.58)), url('/images/universe.jpg')",
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+              }}
+            />
+            <HeroNavigation />
+            <div className="relative z-10">{children}</div>
+          </div>
         </SmoothScrollProvider>
       </body>
     </html>

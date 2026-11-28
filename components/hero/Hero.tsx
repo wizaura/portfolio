@@ -4,20 +4,17 @@
 import { motion } from "motion/react";
 import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
 
-import HeroNavigation from "./HeroNavigation";
-import GlassUniverse from "./GlassUniverse";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassUniverse from "./GlassUniverse";
 
 export default function Hero() {
   return (
     <section
       id="home"
-      className="midnight-hero relative isolate md:min-h-[100svh] overflow-hidden bg-[#071426]"
+      className="midnight-hero relative isolate min-h-[100svh] overflow-hidden bg-[#071426]"
     >
-      {/* Full-screen glass universe */}
       <GlassUniverse />
 
-      {/* Starry cosmic background */}
       <div
         aria-hidden="true"
         className="starfield-bg pointer-events-none absolute inset-0 z-[1]"
@@ -41,9 +38,6 @@ export default function Hero() {
         {/* Desktop vignette */}
         <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_at_75%_45%,transparent_30%,rgba(7,20,38,0.22)_100%)] lg:block" />
       </div>
-
-      {/* Navigation */}
-      <HeroNavigation />
 
       {/* Hero content */}
       <div

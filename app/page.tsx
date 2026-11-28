@@ -1,4 +1,5 @@
 
+import About from "@/components/about/About";
 import Hero from "@/components/hero/Hero";
 
 export default function Home() {
@@ -6,23 +7,11 @@ export default function Home() {
     <main>
       <Hero />
 
-      <section
-        id="about"
-        className="min-h-screen bg-[#071426] px-6 py-32"
-      >
-        <div className="mx-auto max-w-7xl">
-          <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">
-            SECTOR 02 / ABOUT
-          </p>
-          <h2 className="mt-6 text-5xl font-bold">
-            Beyond the code.
-          </h2>
-        </div>
-      </section>
+      <About />
 
       <section
         id="skills"
-        className="min-h-screen bg-[#071426] px-6 py-32"
+        className="relative flex min-h-screen items-center px-6 py-32 text-[#F0F6FF] sm:px-12 lg:px-20"
       >
         <div className="mx-auto max-w-7xl">
           <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">
@@ -36,7 +25,7 @@ export default function Home() {
 
       <section
         id="projects"
-        className="min-h-screen bg-[#071426] px-6 py-32"
+        className="relative flex min-h-screen items-center px-6 py-32 text-[#F0F6FF] sm:px-12 lg:px-20"
       >
         <div className="mx-auto max-w-7xl">
           <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">
@@ -50,7 +39,7 @@ export default function Home() {
 
       <section
         id="contact"
-        className="min-h-screen bg-[#071426] px-6 py-32"
+        className="relative flex min-h-screen items-center px-6 py-32 text-[#F0F6FF] sm:px-12 lg:px-20"
       >
         <div className="mx-auto max-w-7xl">
           <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">

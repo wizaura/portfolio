@@ -101,22 +101,23 @@ function glassStyle(
 
     // Transparent glass body.
     background: `
-      linear-gradient(
-        145deg,
-        rgba(255,255,255,0.16) 0%,
-        rgba(255,255,255,0.045) 35%,
-        rgba(72,184,255,0.035) 100%
+      radial-gradient(ellipse at 18% 0%, rgba(255,255,255,0.34), transparent 48%),
+      linear-gradient(145deg,
+        rgba(220,242,255,0.18) 0%,
+        rgba(255,255,255,0.055) 36%,
+        color-mix(in srgb, ${color} 10%, transparent) 100%
       )
     `,
 
-    border: "1px solid rgba(210,235,255,0.48)",
+    border: "1px solid rgba(232,247,255,0.78)",
 
     boxShadow: `
-      inset 0 1px 0 rgba(255,255,255,0.72),
-      inset 0 -1px 0 rgba(255,255,255,0.12),
-      inset 1px 0 0 rgba(255,255,255,0.18),
-      0 8px 28px rgba(0,8,24,0.22),
-      0 0 22px color-mix(in srgb, ${color} 12%, transparent)
+      inset 0 1px 0 rgba(255,255,255,1),
+      inset 0 -1px 0 rgba(255,255,255,0.28),
+      inset 1px 0 0 rgba(255,255,255,0.38),
+      inset -1px 0 0 rgba(255,255,255,0.2),
+      0 8px 28px rgba(0,8,24,0.28),
+      0 0 26px color-mix(in srgb, ${color} 18%, transparent)
     `,
   } as CSSProperties;
 }
@@ -158,7 +159,7 @@ function GlassSurface({
         className="absolute inset-0 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
         style={{
           background:
-            "radial-gradient(220px circle at var(--mx) var(--my), rgba(220,245,255,0.16), transparent 72%)",
+            "radial-gradient(240px circle at var(--mx) var(--my), rgba(220,245,255,0.28), transparent 72%)",
         }}
       />
 
@@ -167,7 +168,17 @@ function GlassSurface({
         className="absolute inset-x-0 top-0 h-[40%]"
         style={{
           background:
-            "linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.025) 55%, transparent)",
+            "linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.045) 55%, transparent)",
+        }}
+      />
+
+      {/* Crisp specular glint along the glass bevel */}
+      <span
+        className="absolute left-[8%] top-[1px] h-px w-[58%]"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgba(255,255,255,0.95) 24%, rgba(255,255,255,0.72) 72%, transparent)",
+          boxShadow: "0 0 5px rgba(220,245,255,0.85)",
         }}
       />
 
@@ -185,7 +196,7 @@ function GlassSurface({
                 ease: "easeInOut",
               }
         }
-        className="absolute -inset-y-[50%] left-0 w-[25%] -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/[0.12] to-transparent"
+        className="absolute -inset-y-[50%] left-0 w-[24%] -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/[0.5] to-transparent"
       />
 
       {/* Blue edge illumination */}
@@ -193,7 +204,7 @@ function GlassSurface({
         className="absolute inset-0 opacity-50"
         style={{
           background:
-            "linear-gradient(115deg, rgba(72,184,255,0.12), transparent 35%, transparent 70%, rgba(72,184,255,0.12))",
+            "linear-gradient(115deg, rgba(72,184,255,0.2), transparent 35%, transparent 70%, rgba(72,184,255,0.2))",
         }}
       />
 
@@ -252,7 +263,7 @@ function GlassSurface({
         className="absolute inset-x-0 bottom-0 h-[25%]"
         style={{
           background:
-            "linear-gradient(0deg, rgba(72,184,255,0.10), transparent)",
+            "linear-gradient(0deg, rgba(72,184,255,0.16), transparent)",
         }}
       />
     </span>
@@ -265,7 +276,7 @@ function GlassSurface({
 
 const SURFACE_CLASS = [
   "group isolate relative overflow-hidden",
-  "border backdrop-blur-[2px] backdrop-saturate-150",
+  "border backdrop-blur-[1px] backdrop-saturate-150",
   "transition-all duration-300",
   "hover:border-white/70",
   "focus-visible:outline-none",
