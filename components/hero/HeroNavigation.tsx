@@ -12,7 +12,6 @@ const links = [
   ["About", "#about"],
   ["Expertise", "#skills"],
   ["Projects", "#projects"],
-  ["Contact", "#contact"],
 ];
 
 export default function HeroNavigation() {

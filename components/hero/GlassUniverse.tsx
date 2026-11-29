@@ -5,14 +5,20 @@ import * as THREE from "three";
 
 interface GlassUniverseProps {
   onAssembled?: () => void;
+  replayRef?: { current: (() => void) | null };
 }
 
 type GlassShard = {
-  mesh: THREE.Mesh;
+  batch: THREE.BatchedMesh;
+  instanceId: number;
   start: THREE.Vector3;
   target: THREE.Vector3;
-  startRotation: THREE.Euler;
-  targetRotation: THREE.Euler;
+  startRotation: THREE.Quaternion;
+  targetRotation: THREE.Quaternion;
+  shatterPosition: THREE.Vector3;
+  shatterRotation: THREE.Quaternion;
+  shatterScale: number;
+  initialScale: number;
   finalScale: number;
   delay: number;
 };
@@ -153,7 +159,10 @@ function createStudioEnvironment() {
   return env;
 }
 
-export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
+export default function GlassUniverse({
+  onAssembled,
+  replayRef,
+}: GlassUniverseProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef(onAssembled);
 
@@ -167,6 +176,8 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
     let animationId = 0;
     let hasNotified = false;
     let startTime = 0;
+    let replayStartTime = 0;
+    let isReplaying = false;
 
     const shards: GlassShard[] = [];
 
@@ -178,12 +189,14 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: window.innerWidth >= 768,
       alpha: false,
       powerPreference: "high-performance",
     });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1 : 1.25)
+    );
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     // Neutral tone mapping keeps brand colors and photo colors accurate
@@ -228,7 +241,7 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
     cyanLight.position.set(5, -2, 6);
     scene.add(cyanLight);
 
-    // Moving glint sweeps highlights across bevels and scratches.
+    // A moving glint and rotating studio reflections keep the assembled glass alive.
     const glintLight = new THREE.PointLight(0xf0f6ff, 70, 30);
     glintLight.position.set(0, 0, 8);
     scene.add(glintLight);
@@ -239,6 +252,25 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
 
     const world = new THREE.Group();
     scene.add(world);
+
+    const batches = new Map<THREE.Material, THREE.BatchedMesh>();
+    let maxShardCount = 0;
+
+    function getBatch(material: THREE.Material) {
+      let batch = batches.get(material);
+      if (!batch) {
+        batch = new THREE.BatchedMesh(
+          maxShardCount,
+          maxShardCount * 256,
+          maxShardCount * 512,
+          material
+        );
+        batch.frustumCulled = false;
+        batches.set(material, batch);
+        world.add(batch);
+      }
+      return batch;
+    }
 
     /* ---------- Materials ---------- */
     const scratchMap = createScratchTexture();
@@ -303,13 +335,6 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
       side: THREE.FrontSide,
     });
 
-    const edgeMaterial = new THREE.LineBasicMaterial({
-      color: BRAND.ice,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    });
-
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -317,6 +342,8 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
     let portraitBounds = { left: 0, right: 0, top: 0, bottom: 0 };
     let fieldBounds = { left: -8, right: 8, top: 5, bottom: -5 };
     let edgeMargin = 1; // width of the broken zone around the portrait
+    let portraitUvVScale = 1;
+    let portraitUvVOffset = 0;
 
     const rand = (range: number) => (Math.random() - 0.5) * range;
 
@@ -334,7 +361,7 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
       const geometry = new THREE.ExtrudeGeometry(shape, {
         depth: 0.16,
         bevelEnabled: true,
-        bevelSegments: 4,
+        bevelSegments: 2,
         bevelSize: 0.05,
         bevelThickness: 0.045,
         steps: 1,
@@ -370,7 +397,9 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
         uvs.setXY(
           i,
           isPortraitShard ? THREE.MathUtils.clamp(u, 0, 1) : u * 3,
-          isPortraitShard ? THREE.MathUtils.clamp(v, 0, 1) : v * 2
+          isPortraitShard
+            ? portraitUvVOffset + THREE.MathUtils.clamp(v, 0, 1) * portraitUvVScale
+            : v * 2
         );
       }
       uvs.needsUpdate = true;
@@ -378,8 +407,6 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
       const material = isPortraitShard
         ? portraitMaterial
         : glassMaterials[Math.floor(Math.random() * glassMaterials.length)];
-
-      const mesh = new THREE.Mesh(geometry, material);
 
       // Portrait shards near the edge tilt and shift more, like pieces that
       // are starting to come loose. Centre shards stay almost flat.
@@ -402,26 +429,43 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
         .clone()
         .add(new THREE.Vector3(rand(18), rand(15), rand(8)));
 
-      const startRotation = new THREE.Euler(rand(2.8), rand(2.8), rand(3.5));
-
-      mesh.position.copy(start);
-      mesh.rotation.copy(startRotation);
-      mesh.scale.setScalar(0.85 + Math.random() * 0.3);
-
-      world.add(mesh);
-
-      // Only hard edges get lines (30° threshold avoids bevel noise).
-      const edges = new THREE.EdgesGeometry(geometry, 30);
-      mesh.add(new THREE.LineSegments(edges, edgeMaterial));
+      const startRotation = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(rand(2.8), rand(2.8), rand(3.5))
+      );
+      const targetQuaternion = new THREE.Quaternion().setFromEuler(targetRotation);
+      const shatterPosition = target
+        .clone()
+        .add(new THREE.Vector3(rand(18), rand(14), rand(10)));
+      const shatterRotation = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(rand(3.4), rand(3.4), rand(4.5))
+      );
+      const finalScale = isPortraitShard ? 0.992 : 0.985;
+      const shatterScale = 0.75 + Math.random() * 0.45;
+      const batch = getBatch(material);
+      const geometryId = batch.addGeometry(geometry);
+      const instanceId = batch.addInstance(geometryId);
+      const initialScale = 0.85 + Math.random() * 0.3;
+      const initialMatrix = new THREE.Matrix4().compose(
+        start,
+        startRotation,
+        new THREE.Vector3(initialScale, initialScale, initialScale)
+      );
+      batch.setMatrixAt(instanceId, initialMatrix);
+      geometry.dispose();
 
       shards.push({
-        mesh,
+        batch,
+        instanceId,
         start,
         target,
         startRotation,
-        targetRotation,
+        targetRotation: targetQuaternion,
+        shatterPosition,
+        shatterRotation,
+        shatterScale,
+        initialScale,
         // Tiny gaps between pieces catch light like real seams.
-        finalScale: isPortraitShard ? 0.992 : 0.985,
+        finalScale,
         delay: Math.random() * 0.65,
       });
     }
@@ -453,14 +497,21 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
 
       edgeMargin = isMobile ? 0.8 : 1.1;
 
-      // Outer bounds are slightly larger than before; the ragged edge
-      // eats back into it, so the visible photo stays about the same size.
-      const outerHeight = (isMobile ? 4.8 : 6.2) + edgeMargin * 0.6;
-
+      // Use a slightly wider mobile frame so the portrait doesn't feel tall.
+      // Crop the texture vertically to preserve the photo's natural proportions.
+      const naturalHeight = (isMobile ? 4.8 : 6.2) + edgeMargin * 0.6;
+      const frameAspect = isMobile ? 0.9 : imageAspect;
+      const outerHeight = isMobile
+        ? naturalHeight * (imageAspect / frameAspect)
+        : naturalHeight;
       const outerWidth = Math.min(
-        outerHeight * imageAspect,
+        outerHeight * frameAspect,
         isMobile ? width * 0.78 : width * 0.36
       );
+      portraitUvVScale = isMobile
+        ? Math.min(1, imageAspect / (outerWidth / outerHeight))
+        : 1;
+      portraitUvVOffset = (1 - portraitUvVScale) / 2;
 
       const imageCenterX = isMobile ? width * 0.16 : width * 0.26;
 
@@ -472,9 +523,10 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
       };
 
       const columns = isMobile
-        ? 7
-        : Math.min(16, Math.max(10, Math.round(width * 1.5)));
-      const rows = isMobile ? 6 : 9;
+        ? 5
+        : Math.min(12, Math.max(9, Math.round(width * 1.1)));
+      const rows = isMobile ? 8 : 7;
+      maxShardCount = columns * rows * 2;
 
       const grid: THREE.Vector2[][] = [];
 
@@ -517,7 +569,7 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
         if (disposed) return;
 
         texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
         texture.minFilter = THREE.LinearMipmapLinearFilter;
         texture.magFilter = THREE.LinearFilter;
         texture.generateMipmaps = true;
@@ -528,87 +580,137 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
 
         buildGlass(texture);
         startTime = performance.now();
+        animationId = requestAnimationFrame(animate);
       },
       undefined,
       (error) => console.error("Unable to load portrait:", error)
     );
 
-    const mouse = new THREE.Vector2(0, 0);
-    const smoothMouse = new THREE.Vector2(0, 0);
-
-    function onPointerMove(event: PointerEvent) {
-      mouse.x = (event.clientX / window.innerWidth - 0.5) * 2;
-      mouse.y = -(event.clientY / window.innerHeight - 0.5) * 2;
-    }
-
-    window.addEventListener("pointermove", onPointerMove);
-
     const assemblyDuration = reducedMotion ? 0 : 3200;
+    const currentPosition = new THREE.Vector3();
+    const currentRotation = new THREE.Quaternion();
+    const currentScale = new THREE.Vector3();
+    const instanceMatrix = new THREE.Matrix4();
+    const idleFrameInterval = 1000 / 30;
+    const shatterDuration = 700;
+    const shatterHoldDuration = 1000;
+    const reassembleDuration = 1100;
+    const ease = (value: number) => value * value * (3 - 2 * value);
+    let lastRenderTime = 0;
 
     function animate(now: number) {
+      animationId = 0;
       if (disposed) return;
-      animationId = requestAnimationFrame(animate);
-
-      if (!startTime) {
-        renderer.render(scene, camera);
-        return;
-      }
+      if (!startTime) return;
 
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / assemblyDuration, 1);
+      const progress = reducedMotion
+        ? 1
+        : Math.min(elapsed / assemblyDuration, 1);
 
-      for (const shard of shards) {
-        const localProgress = reducedMotion
-          ? 1
-          : THREE.MathUtils.clamp(
-              (progress * 1.65 - shard.delay) / 0.85,
-              0,
-              1
+      const isAssembling = progress < 1 || !hasNotified;
+      const replayWasActive = isReplaying;
+      const replayElapsed = replayWasActive ? now - replayStartTime : 0;
+      const replayFinished =
+        replayWasActive &&
+        replayElapsed >= shatterDuration + shatterHoldDuration + reassembleDuration;
+
+      if (replayFinished) isReplaying = false;
+
+      if (isAssembling || replayWasActive) {
+        for (const shard of shards) {
+          if (isAssembling) {
+            const localProgress = reducedMotion
+              ? 1
+              : THREE.MathUtils.clamp(
+                  (progress * 1.65 - shard.delay) / 0.85,
+                  0,
+                  1
+                );
+            const eased = ease(localProgress);
+
+            currentPosition.lerpVectors(shard.start, shard.target, eased);
+            currentRotation
+              .copy(shard.startRotation)
+              .slerp(shard.targetRotation, eased);
+            currentScale.setScalar(
+              THREE.MathUtils.lerp(shard.initialScale, shard.finalScale, eased)
             );
+          } else if (replayFinished) {
+            currentPosition.copy(shard.target);
+            currentRotation.copy(shard.targetRotation);
+            currentScale.setScalar(shard.finalScale);
+          } else if (replayElapsed < shatterDuration) {
+            const eased = ease(replayElapsed / shatterDuration);
+            currentPosition.lerpVectors(shard.target, shard.shatterPosition, eased);
+            currentRotation
+              .copy(shard.targetRotation)
+              .slerp(shard.shatterRotation, eased);
+            currentScale.setScalar(
+              THREE.MathUtils.lerp(shard.finalScale, shard.shatterScale, eased)
+            );
+          } else if (replayElapsed < shatterDuration + shatterHoldDuration) {
+            currentPosition.copy(shard.shatterPosition);
+            currentRotation.copy(shard.shatterRotation);
+            currentScale.setScalar(shard.shatterScale);
+          } else {
+            const eased = ease(
+              (replayElapsed - shatterDuration - shatterHoldDuration) /
+                reassembleDuration
+            );
+            currentPosition.lerpVectors(shard.shatterPosition, shard.target, eased);
+            currentRotation
+              .copy(shard.shatterRotation)
+              .slerp(shard.targetRotation, eased);
+            currentScale.setScalar(
+              THREE.MathUtils.lerp(shard.shatterScale, shard.finalScale, eased)
+            );
+          }
 
-        const eased = localProgress * localProgress * (3 - 2 * localProgress);
-
-        shard.mesh.position.lerpVectors(shard.start, shard.target, eased);
-
-        shard.mesh.rotation.set(
-          THREE.MathUtils.lerp(shard.startRotation.x, shard.targetRotation.x, eased),
-          THREE.MathUtils.lerp(shard.startRotation.y, shard.targetRotation.y, eased),
-          THREE.MathUtils.lerp(shard.startRotation.z, shard.targetRotation.z, eased)
-        );
-
-        shard.mesh.scale.setScalar(
-          THREE.MathUtils.lerp(0.85, shard.finalScale, eased)
-        );
+          instanceMatrix.compose(currentPosition, currentRotation, currentScale);
+          shard.batch.setMatrixAt(shard.instanceId, instanceMatrix);
+        }
       }
 
       const assembled = progress >= 1;
+
+      if (
+        assembled &&
+        !replayWasActive &&
+        !reducedMotion &&
+        now - lastRenderTime < idleFrameInterval
+      ) {
+        animationId = requestAnimationFrame(animate);
+        return;
+      }
 
       if (assembled && !hasNotified) {
         hasNotified = true;
         callbackRef.current?.();
       }
 
-      smoothMouse.lerp(mouse, 0.05);
-      const t = elapsed * 0.001;
-
-      scene.environmentRotation.y = t * 0.12 + smoothMouse.x * 0.5;
-      scene.environmentRotation.x = smoothMouse.y * 0.2;
-
-      glintLight.position.x = Math.sin(t * 0.7) * 8 + smoothMouse.x * 3;
-      glintLight.position.y = Math.cos(t * 0.5) * 3 + smoothMouse.y * 2;
-
-      blueLight.intensity = 120 + Math.sin(t * 0.8) * 12;
-      cyanLight.intensity = 90 + Math.sin(t * 1.0) * 9;
-
-      if (assembled) {
-        world.rotation.y += (smoothMouse.x * 0.1 - world.rotation.y) * 0.05;
-        world.rotation.x += (-smoothMouse.y * 0.06 - world.rotation.x) * 0.05;
-      }
+      const time = elapsed * 0.001;
+      scene.environmentRotation.y = time * 0.12;
+      scene.environmentRotation.x = Math.sin(time * 0.2) * 0.025;
+      glintLight.position.x = Math.sin(time * 0.7) * 8;
+      glintLight.position.y = Math.cos(time * 0.5) * 3;
 
       renderer.render(scene, camera);
+      lastRenderTime = now;
+
+      if (!assembled || isReplaying || !reducedMotion) {
+        animationId = requestAnimationFrame(animate);
+      }
     }
 
-    animate(performance.now());
+    function replay() {
+      if (disposed || !hasNotified || isReplaying) return;
+      isReplaying = true;
+      replayStartTime = performance.now();
+      if (!animationId) animationId = requestAnimationFrame(animate);
+    }
+
+    if (replayRef) replayRef.current = replay;
 
     const resizeObserver = new ResizeObserver(() => {
       const width = container.clientWidth;
@@ -627,6 +729,7 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
       camera.updateProjectionMatrix();
 
       fitBackdrop(viewWidth, viewHeight);
+      renderer.render(scene, camera);
     });
 
     resizeObserver.observe(container);
@@ -636,14 +739,8 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
 
       cancelAnimationFrame(animationId);
       resizeObserver.disconnect();
-      window.removeEventListener("pointermove", onPointerMove);
-
-      for (const shard of shards) {
-        shard.mesh.traverse((child) => {
-          if (child instanceof THREE.LineSegments) child.geometry.dispose();
-        });
-        shard.mesh.geometry.dispose();
-      }
+      if (replayRef?.current === replay) replayRef.current = null;
+      batches.forEach((batch) => batch.dispose());
 
       backdrop.geometry.dispose();
       (backdrop.material as THREE.Material).dispose();
@@ -653,7 +750,6 @@ export default function GlassUniverse({ onAssembled }: GlassUniverseProps) {
 
       glassMaterials.forEach((m) => m.dispose());
       portraitMaterial.dispose();
-      edgeMaterial.dispose();
 
       envMap.dispose();
       pmrem.dispose();

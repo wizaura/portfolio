@@ -2,35 +2,64 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight, Mail, Zap } from "lucide-react";
 
 import GlassButton from "@/components/ui/GlassButton";
 import GlassUniverse from "./GlassUniverse";
 
 export default function Hero() {
+  const replayGlass = useRef<(() => void) | null>(null);
+  const [glassReady, setGlassReady] = useState(false);
+
   return (
     <section
       id="home"
-      className="midnight-hero relative isolate sm:min-h-[100svh] overflow-hidden bg-[#071426]"
+      className="midnight-hero relative isolate min-h-[85svh] overflow-hidden bg-[#071426] sm:min-h-[100svh]"
     >
-      <GlassUniverse />
+      <GlassUniverse
+        replayRef={replayGlass}
+        onAssembled={() => setGlassReady(true)}
+      />
+
+      <div className="pointer-events-none absolute bottom-[calc(15%+1rem)] right-5 z-30 sm:bottom-8 sm:right-8">
+        <GlassButton
+          size="sm"
+          color="#48B8FF"
+          disabled={!glassReady}
+          onClick={() => replayGlass.current?.()}
+          aria-label="Shatter and reassemble the glass scene"
+          icon={<Zap size={15} />}
+          className="pointer-events-auto"
+        >
+          <span className="hidden sm:inline">Shatter glass</span>
+        </GlassButton>
+      </div>
 
       <div
         aria-hidden="true"
         className="starfield-bg pointer-events-none absolute inset-0 z-[1]"
       />
 
-      {/* Blue atmospheric lighting */}
+      {/* Vivid nebula lighting above the glass scene */}
       <div className="pointer-events-none absolute inset-0 z-[2]">
-        <div className="absolute -left-40 top-0 size-[600px] rounded-full bg-[#142D4E]/30 blur-[150px]" />
+        <div
+          className="absolute inset-0 mix-blend-screen"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 44% 34% at 18% 12%, rgba(43,151,255,0.3), transparent 76%), radial-gradient(ellipse 38% 34% at 24% 88%, rgba(128,73,255,0.2), transparent 78%), radial-gradient(ellipse 28% 28% at 2% 70%, rgba(0,224,203,0.16), transparent 74%)",
+          }}
+        />
 
-        <div className="absolute right-0 top-1/4 size-[500px] rounded-full bg-[#48B8FF]/10 blur-[150px]" />
+        <div className="absolute -left-48 -top-40 size-[580px] rounded-full bg-[#315DFF]/15 blur-[150px]" />
+        <div className="absolute left-[5%] top-[10%] size-[min(72vw,720px)] rounded-full border border-[#54BFFF]/10 shadow-[inset_0_0_100px_rgba(72,184,255,0.06),0_0_100px_rgba(72,184,255,0.08)]" />
+        <div className="absolute left-[14%] top-[22%] size-[min(48vw,480px)] rounded-full border border-[#A58BFF]/10" />
 
         {/* Desktop left-side contrast */}
         <div className="absolute inset-0 hidden bg-gradient-to-r from-[#071426]/75 via-[#071426]/10 to-transparent lg:block" />
 
         {/* Mobile bottom contrast */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/90 via-[#071426]/45 via-50% to-transparent lg:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/78 via-[#071426]/38 via-50% to-transparent lg:hidden" />
 
         {/* Desktop bottom atmosphere */}
         <div className="absolute inset-0 hidden bg-gradient-to-t from-[#071426]/55 via-transparent to-[#071426]/15 lg:block" />
@@ -46,7 +75,7 @@ export default function Hero() {
           items-start px-6
           pb-14 pt-32
           sm:px-12 sm:pt-[clamp(300px,45svh,370px)]
-          lg:min-h-[100svh] lg:items-center
+          sm:min-h-[100svh] lg:items-center
           lg:px-20 lg:pb-20 lg:pt-28
         "
       >
@@ -107,7 +136,7 @@ export default function Hero() {
             </GlassButton>
 
             <GlassButton
-              href="mailto:your-email@example.com"
+              href="mailto:melbinmathew.dev@gmail.com"
               icon={<Mail size={16} />}
             >
               Get in touch

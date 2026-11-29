@@ -1,5 +1,6 @@
 
 import About from "@/components/about/About";
+import Capabilities from "@/components/capabilities/Capabilities";
 import Hero from "@/components/hero/Hero";
 
 export default function Home() {
@@ -9,23 +10,11 @@ export default function Home() {
 
       <About />
 
-      <section
-        id="skills"
-        className="relative flex min-h-screen items-center px-6 py-32 text-[#F0F6FF] sm:px-12 lg:px-20"
-      >
-        <div className="mx-auto max-w-7xl">
-          <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">
-            SECTOR 03 / EXPERTISE
-          </p>
-          <h2 className="mt-6 text-5xl font-bold">
-            My capabilities.
-          </h2>
-        </div>
-      </section>
+      <Capabilities />
 
       <section
         id="projects"
-        className="relative flex min-h-screen items-center px-6 py-32 text-[#F0F6FF] sm:px-12 lg:px-20"
+        className="min-h-screen bg-[#071426] px-6 py-32"
       >
         <div className="mx-auto max-w-7xl">
           <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">
@@ -39,7 +28,7 @@ export default function Home() {
 
       <section
         id="contact"
-        className="relative flex min-h-screen items-center px-6 py-32 text-[#F0F6FF] sm:px-12 lg:px-20"
+        className="min-h-screen bg-[#071426] px-6 py-32"
       >
         <div className="mx-auto max-w-7xl">
           <p className="font-mono text-xs tracking-[0.25em] text-[#48B8FF]">
