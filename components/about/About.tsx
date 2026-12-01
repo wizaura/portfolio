@@ -41,17 +41,11 @@ export default function About() {
       {/* Readability: desktop darkens the text side, phones and tablets
           darken from the bottom where the text sits */}
       <div className="pointer-events-none absolute inset-0 z-[1]">
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-[#071426]/80 via-[#071426]/30 to-transparent lg:block" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/90 via-[#071426]/45 via-50% to-transparent lg:hidden" />
+        <div className="absolute inset-0 hidden bg-transparent lg:block" />
+        <div className="absolute inset-0 bg-transparent lg:hidden" />
       </div>
 
-      {/* Content.
-          The wrapper ignores pointer events so the logo shards underneath
-          stay clickable; only the text column accepts them.
-          Below lg the shards occupy the top of the section, so the text is
-          pushed down. The padding-top calc must match the shard area in
-          GlassShards (60px from the top). */}
-      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-end px-6 pb-16 pt-[calc(60px+min(30svh,100vw)+3.5rem)] md:px-12 md:pt-[calc(60px+min(36svh,100vw)+3.5rem)] lg:items-center lg:px-20 lg:pb-24 lg:pt-32">
+      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-end px-6 pb-16 pt-[calc(60px+min(30svh,100vw)+2.5rem)] md:px-12 md:pt-[calc(60px+min(36svh,100vw)+3.5rem)] lg:items-center lg:px-20 lg:pb-24 lg:pt-32">
         <div className="pointer-events-auto w-full max-w-[620px]">
           <motion.div
             initial={{ opacity: 0, y: 18 }}

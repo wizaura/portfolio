@@ -32,7 +32,7 @@ export default function Hero() {
           icon={<Zap size={15} />}
           className="pointer-events-auto"
         >
-          <span className="hidden sm:inline">Shatter glass</span>
+          <span className="hidden sm:inline">Shatter</span>
         </GlassButton>
       </div>
 

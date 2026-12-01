@@ -34,7 +34,9 @@ interface GlassButtonProps {
   size?: keyof typeof SIZES;
   radius?: number | string;
   className?: string;
+  contentClassName?: string;
   "aria-label"?: string;
+  "aria-pressed"?: boolean;
 }
 
 interface GlassPanelProps {
@@ -311,7 +313,9 @@ export default function GlassButton({
   size = "md",
   radius = 10,
   className = "",
+  contentClassName = "",
   "aria-label": ariaLabel,
+  "aria-pressed": ariaPressed,
 }: GlassButtonProps) {
   const reduce = useReducedMotion();
   const glass = useGlassSurface<HTMLElement>();
@@ -329,7 +333,7 @@ export default function GlassButton({
     <>
       <GlassSurface reducedMotion={reduce} />
 
-      <span className="relative z-10 inline-flex items-center gap-3 font-semibold text-white [text-shadow:0_2px_8px_rgba(0,8,24,0.85)]">
+      <span className={["relative z-10 inline-flex items-center gap-3 font-semibold text-white [text-shadow:0_2px_8px_rgba(0,8,24,0.85)]", contentClassName].join(" ")}>
         {children}
 
         {icon && (
@@ -385,6 +389,7 @@ export default function GlassButton({
       onPointerMove={glass.onPointerMove as never}
       onPointerLeave={glass.onPointerLeave}
       aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={reduce || disabled ? undefined : { y: -2 }}

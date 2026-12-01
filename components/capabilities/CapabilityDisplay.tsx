@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, type MutableRefObject, type ReactNode } from "react";
 import * as THREE from "three";
@@ -846,7 +846,6 @@ export default function CapabilityDisplay({
   icon: Icon,
 }: CapabilityDisplayProps) {
   const uid = useId().replace(/:/g, "");
-
   // Set to 1 whenever the capability changes; the glass reacts to it.
   const pulseRef = useRef(0);
 
@@ -870,43 +869,55 @@ export default function CapabilityDisplay({
           </span>
         </div>
 
-        <motion.div
-          key={capability.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          aria-live="polite"
-          className="mt-10 sm:mt-14"
-        >
-          <ShardBadge uid={`${uid}b`}>
-            <Icon size={26} strokeWidth={1.5} />
-          </ShardBadge>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={capability.id}
+            initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{
+              opacity: 0,
+              y: -6,
+              filter: "blur(2px)",
+              transition: { duration: 0.22, ease: "easeIn" },
+            }}
+            transition={{
+              duration: 0.75,
+              ease: [0.22, 1, 0.36, 1],
+              delay: 0.22,
+            }}
+            aria-live="polite"
+            className="mt-10 sm:mt-14"
+          >
+            <ShardBadge uid={`${uid}b`}>
+              <Icon size={26} strokeWidth={1.5} />
+            </ShardBadge>
 
-          <h3 className="mt-6 font-display text-3xl font-semibold tracking-[-0.04em] text-white [text-shadow:0_2px_24px_rgba(7,20,38,0.8)] sm:text-5xl">
-            {capability.title}
-          </h3>
-          <p className="mt-4 max-w-lg text-sm leading-7 text-[#B4C8DC] [text-shadow:0_2px_20px_rgba(7,20,38,0.85)] sm:text-base sm:leading-8">
-            {capability.description}
-          </p>
-
-          <div className="mt-8 pt-2">
-            <p className="font-mono text-[9px] tracking-[0.22em] text-[#91A8C3] [text-shadow:0_1px_12px_rgba(7,20,38,0.9)]">
-              TOOLS & TECHNOLOGIES
+            <h3 className="mt-6 font-display text-3xl font-semibold tracking-[-0.04em] text-white [text-shadow:0_2px_24px_rgba(7,20,38,0.8)] sm:text-5xl">
+              {capability.title}
+            </h3>
+            <p className="mt-4 max-w-lg text-sm leading-7 text-[#B4C8DC] [text-shadow:0_2px_20px_rgba(7,20,38,0.85)] sm:text-base sm:leading-8">
+              {capability.description}
             </p>
 
-            {/* Tags cut like small shard fragments */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {capability.tech.map((technology) => (
-                <span
-                  key={technology}
-                  className="bg-[linear-gradient(135deg,rgba(183,229,255,0.2),rgba(72,184,255,0.07)_60%,rgba(7,20,38,0.3))] px-4 py-2 font-mono text-[10px] tracking-wide text-[#D0E5F7] [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]"
-                >
-                  {technology}
-                </span>
-              ))}
+            <div className="mt-8 pt-2">
+              <p className="font-mono text-[9px] tracking-[0.22em] text-[#91A8C3] [text-shadow:0_1px_12px_rgba(7,20,38,0.9)]">
+                TOOLS & TECHNOLOGIES
+              </p>
+
+              {/* Tags cut like small shard fragments */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {capability.tech.map((technology) => (
+                  <span
+                    key={technology}
+                    className="bg-[linear-gradient(135deg,rgba(183,229,255,0.2),rgba(72,184,255,0.07)_60%,rgba(7,20,38,0.3))] px-4 py-2 font-mono text-[10px] tracking-wide text-[#D0E5F7] [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]"
+                  >
+                    {technology}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </AnimatePresence>
 
         <div className="mt-auto flex items-center justify-between gap-4 pt-6">
           <p className="font-mono text-[9px] tracking-[0.18em] text-[#91A8C3] [text-shadow:0_1px_12px_rgba(7,20,38,0.9)]">

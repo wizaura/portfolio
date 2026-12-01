@@ -13,6 +13,7 @@ import {
 
 import { capabilities, type CapabilityIcon } from "./capabilities-data";
 import CapabilityDisplay from "./CapabilityDisplay";
+import GlassButton from "../ui/GlassButton";
 
 const icons: Record<CapabilityIcon, LucideIcon> = {
   frontend: Code2,
@@ -33,10 +34,10 @@ export default function Capabilities() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_78%_44%,rgba(35,125,205,0.2),transparent_55%),linear-gradient(115deg,rgba(7,20,38,0.5),rgba(7,20,38,0.2)_55%,rgba(7,20,38,0.42))]"
+        className="pointer-events-none absolute inset-0 z-0 bg-transparent"
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-center px-6 py-24 sm:px-12 sm:py-28 lg:px-20 lg:py-32">
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-center px-6 py-24 sm:px-12 sm:py-16 lg:px-20 lg:py-24">
         <div className="grid w-full items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 xl:gap-20">
           <div className="max-w-[620px]">
             <motion.div
@@ -76,30 +77,36 @@ export default function Capabilities() {
                 const selected = activeIndex === index;
 
                 return (
-                  <button
+                  <GlassButton
                     key={capability.id}
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActiveIndex(index)}
-                    className={`group flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-xs font-medium transition-all duration-300 sm:px-4 ${
+                    size="sm"
+                    radius={12}
+                    color={selected ? "#48B8FF" : "#7291B0"}
+                    className={`min-h-12 w-full !px-3 !py-3 text-left text-xs font-medium transition-all duration-300 sm:!px-4 ${
                       selected
-                        ? "border-[#72CCFF]/65 bg-[#48B8FF]/15 text-white shadow-[0_0_24px_rgba(72,184,255,0.12)]"
-                        : "border-white/15 bg-[#071426]/40 text-[#B4C8DC] hover:border-white/35 hover:bg-white/[0.06] hover:text-white"
+                        ? "border border-[#72CCFF]/65 shadow-[0_0_24px_rgba(72,184,255,0.16)]"
+                        : "border border-white/15 hover:border-white/35"
                     }`}
+                    contentClassName="w-full justify-between"
+                    icon={
+                      <ArrowUpRight
+                        size={13}
+                        className={`shrink-0 transition-transform duration-300 ${
+                          selected
+                            ? "translate-x-0.5 -translate-y-0.5 text-white"
+                            : "text-[#91A8C3] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        }`}
+                      />
+                    }
                   >
-                    <span className="flex min-w-0 items-center gap-2">
+                    <span className={`flex min-w-0 items-center gap-2 ${selected ? "text-white" : "text-[#B4C8DC]"}`}>
                       <Icon size={15} className="shrink-0 text-[#76CCFF]" />
                       <span className="truncate">{capability.title}</span>
                     </span>
-                    <ArrowUpRight
-                      size={13}
-                      className={`shrink-0 transition-transform duration-300 ${
-                        selected
-                          ? "translate-x-0.5 -translate-y-0.5 text-white"
-                          : "text-[#91A8C3] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      }`}
-                    />
-                  </button>
+                  </GlassButton>
                 );
               })}
             </div>
