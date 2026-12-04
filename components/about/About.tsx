@@ -45,7 +45,7 @@ export default function About() {
         <div className="absolute inset-0 bg-transparent lg:hidden" />
       </div>
 
-      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-end px-6 pb-4 pt-[calc(60px+min(30svh,100vw)+1rem)] md:px-12 md:pt-[calc(60px+min(36svh,100vw)+1rem)] lg:items-center lg:px-20 lg:pt-4">
+      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-end px-6 py-12 md:px-12 md:py-16 lg:items-center lg:px-20">
         <div className="pointer-events-auto w-full max-w-[620px]">
           <motion.div
             initial={{ opacity: 0, y: 18 }}

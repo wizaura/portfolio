@@ -2,23 +2,40 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Mail, Zap } from "lucide-react";
 
 import GlassButton from "@/components/ui/GlassButton";
+import StartupLoader from "./StartupLoader";
 import GlassUniverse from "./GlassUniverse";
 
 export default function Hero() {
   const replayGlass = useRef<(() => void) | null>(null);
   const [glassReady, setGlassReady] = useState(false);
+  const [glassStarted, setGlassStarted] = useState(false);
+  const [fallbackComplete, setFallbackComplete] = useState(false);
+
+  useEffect(() => {
+    // Keep the page accessible if the portrait or WebGL context fails.
+    const fallback = window.setTimeout(() => {
+      setFallbackComplete(true);
+    }, 9000);
+
+    return () => {
+      window.clearTimeout(fallback);
+    };
+  }, []);
 
   return (
     <section
       id="home"
       className="midnight-hero relative isolate min-h-[85svh] overflow-hidden bg-[#071426] sm:min-h-[100svh]"
     >
+      <StartupLoader visible={!glassStarted && !fallbackComplete} />
+
       <GlassUniverse
         replayRef={replayGlass}
+        onStarted={() => setGlassStarted(true)}
         onAssembled={() => setGlassReady(true)}
       />
 
@@ -47,11 +64,12 @@ export default function Hero() {
           className="absolute inset-0 mix-blend-screen"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 44% 34% at 18% 12%, rgba(43,151,255,0.3), transparent 76%), radial-gradient(ellipse 38% 34% at 24% 88%, rgba(128,73,255,0.2), transparent 78%), radial-gradient(ellipse 28% 28% at 2% 70%, rgba(0,224,203,0.16), transparent 74%)",
+              "radial-gradient(ellipse 28% 30% at 14% 24%, rgba(255,72,104,0.17), transparent 76%), radial-gradient(ellipse 34% 28% at 25% 78%, rgba(190,54,132,0.12), transparent 78%), radial-gradient(ellipse 44% 34% at 18% 12%, rgba(43,151,255,0.3), transparent 76%), radial-gradient(ellipse 38% 34% at 24% 88%, rgba(128,73,255,0.2), transparent 78%), radial-gradient(ellipse 28% 28% at 2% 70%, rgba(0,224,203,0.16), transparent 74%)",
           }}
         />
 
         <div className="absolute -left-48 -top-40 size-[580px] rounded-full bg-[#315DFF]/15 blur-[150px]" />
+        <div className="absolute left-[8%] top-[28%] size-[min(42vw,440px)] rounded-full bg-[#FF4768]/[0.07] blur-[140px]" />
         <div className="absolute left-[5%] top-[10%] size-[min(72vw,720px)] rounded-full border border-[#54BFFF]/10 shadow-[inset_0_0_100px_rgba(72,184,255,0.06),0_0_100px_rgba(72,184,255,0.08)]" />
         <div className="absolute left-[14%] top-[22%] size-[min(48vw,480px)] rounded-full border border-[#A58BFF]/10" />
 

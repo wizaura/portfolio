@@ -53,6 +53,7 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState("");
+  const [confirmationSent, setConfirmationSent] = useState(true);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,13 +73,16 @@ export default function ContactForm() {
         body: JSON.stringify({ name, email, service, message, company }),
       });
 
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        confirmationSent?: boolean;
+      } | null;
+
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
         throw new Error(data?.error ?? "Something went wrong. Please try again.");
       }
 
+      setConfirmationSent(data?.confirmationSent !== false);
       setStatus("sent");
     } catch (error) {
       setServerError(
@@ -97,6 +101,7 @@ export default function ContactForm() {
     setService("fullstack");
     setErrors({});
     setServerError("");
+    setConfirmationSent(true);
     setStatus("idle");
   }
 
@@ -124,8 +129,9 @@ export default function ContactForm() {
               Thanks, {name.trim().split(" ")[0]}.
             </h3>
             <p className="mt-4 max-w-sm text-sm leading-7 text-[#B4C8DC]">
-              I&apos;ve received your message and will reply to {email.trim()}{" "}
-              soon.
+              {confirmationSent
+                ? `I’ve received your message and sent a confirmation to ${email.trim()}. I’ll get back to you soon.`
+                : "I’ve received your message and will reply soon. I couldn’t send an automatic confirmation email."}
             </p>
 
             <button

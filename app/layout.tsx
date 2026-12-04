@@ -8,6 +8,7 @@ import {
 
 import "./globals.css";
 import HeroNavigation from "@/components/hero/HeroNavigation";
+import ScrollUniverseBackground from "@/components/layout/ScrollUniverseBackground";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
@@ -42,16 +43,7 @@ export default function RootLayout({
         className={`${spaceGrotesk.variable} ${inter.variable} ${spaceMono.variable}`}
       >
         <div className="relative min-h-screen bg-[#071426]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 bg-[#071426]"
-            style={{
-              backgroundImage: "url('/images/universe.jpg')",
-              backgroundPosition: "center center",
-              backgroundSize: "cover",
-              willChange: "transform",
-            }}
-          />
+          <ScrollUniverseBackground />
           <HeroNavigation />
           <div className="relative z-10">{children}</div>
         </div>

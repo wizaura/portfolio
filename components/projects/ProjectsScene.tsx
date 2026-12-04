@@ -210,9 +210,15 @@ interface ProjectsSceneProps {
   count: number;
   /** The card elements; the glass is placed exactly behind each one. */
   cardRefs: MutableRefObject<(HTMLElement | null)[]>;
+  /** Settles the pane into place when it first enters the viewport. */
+  animateEntrance?: boolean;
 }
 
-export default function ProjectsScene({ count, cardRefs }: ProjectsSceneProps) {
+export default function ProjectsScene({
+  count,
+  cardRefs,
+  animateEntrance = false,
+}: ProjectsSceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -550,16 +556,22 @@ export default function ProjectsScene({ count, cardRefs }: ProjectsSceneProps) {
         }
         slot.group.visible = true;
 
+        const entranceProgress = animateEntrance
+          ? THREE.MathUtils.clamp((now - slot.startTime) / 820, 0, 1)
+          : 1;
+        const settle = 1 - Math.pow(1 - entranceProgress, 3);
+
         slot.hover += (slot.hoverTarget - slot.hover) * 0.12;
         const h = slot.hover;
 
         // Keep the slab registered to the HTML card. Pointer movement changes
         // only the reflections, so the image and rough glass edge stay aligned.
         slot.group.position.copy(slot.base);
-        slot.group.rotation.set(0, 0, 0);
-        slot.group.scale.setScalar(1);
+        slot.group.position.y += (1 - settle) * 28 * U;
+        slot.group.rotation.set(0, 0, (1 - settle) * -0.018);
+        slot.group.scale.setScalar(0.86 + settle * 0.14);
 
-        slot.edgeMaterial.opacity = 0.3 + 0.5 * h;
+        slot.edgeMaterial.opacity = (0.3 + 0.5 * h) * settle;
       }
 
       // Reflections shimmer slowly and respond to the pointer.

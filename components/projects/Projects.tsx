@@ -108,7 +108,7 @@ export default function Projects() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_24%,rgba(27,117,187,0.18),transparent_58%)]"
+        className="pointer-events-none absolute inset-0 bg-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-[1500px]">

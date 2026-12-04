@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 interface GlassUniverseProps {
+  onStarted?: () => void;
   onAssembled?: () => void;
   replayRef?: { current: (() => void) | null };
 }
@@ -28,6 +29,7 @@ const BRAND = {
   background: "#071426",
   surface: "#142D4E",
   accent: "#48B8FF",
+  ruby: "#FF536F",
   ice: "#B7E5FF", // same light stop used in .text-gradient
   foreground: "#F0F6FF",
 };
@@ -50,6 +52,8 @@ function createBackdropTexture() {
 
   const orbs: [number, number, number, string][] = [
     [820, 150, 300, "rgba(72,184,255,0.42)"],
+    [760, 120, 230, "rgba(255,70,105,0.3)"],
+    [390, 105, 180, "rgba(219,48,104,0.16)"],
     [220, 380, 260, "rgba(72,184,255,0.22)"],
     [560, 300, 200, "rgba(183,229,255,0.2)"],
     [950, 440, 220, "rgba(72,184,255,0.3)"],
@@ -122,6 +126,7 @@ function createStudioEnvironment() {
   const ctx = canvas.getContext("2d")!;
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, BRAND.ice);
+  g.addColorStop(0.28, "#f6a9ba");
   g.addColorStop(0.45, BRAND.surface);
   g.addColorStop(1, BRAND.background);
   ctx.fillStyle = g;
@@ -151,6 +156,7 @@ function createStudioEnvironment() {
   };
 
   addPanel(18, 1.4, [0, 14, 8], [9, 11, 13]);
+  addPanel(12, 1.1, [8, 9, 5], [5, 1.8, 2.6]);
   addPanel(1.2, 16, [-16, 2, 6], [5, 8, 11]);
   addPanel(1.2, 16, [16, -1, 4], [4, 8, 11]);
   addPanel(10, 0.8, [0, -9, 12], [3, 5, 8]);
@@ -160,12 +166,15 @@ function createStudioEnvironment() {
 }
 
 export default function GlassUniverse({
+  onStarted,
   onAssembled,
   replayRef,
 }: GlassUniverseProps) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const startedCallbackRef = useRef(onStarted);
   const callbackRef = useRef(onAssembled);
 
+  startedCallbackRef.current = onStarted;
   callbackRef.current = onAssembled;
 
   useEffect(() => {
@@ -174,6 +183,7 @@ export default function GlassUniverse({
 
     let disposed = false;
     let animationId = 0;
+    let hasStarted = false;
     let hasNotified = false;
     let startTime = 0;
     let replayStartTime = 0;
@@ -236,6 +246,10 @@ export default function GlassUniverse({
     const blueLight = new THREE.PointLight(0x48b8ff, 120, 40);
     blueLight.position.set(-5, 4, 7);
     scene.add(blueLight);
+
+    const rubyLight = new THREE.PointLight(0xff536f, 52, 30);
+    rubyLight.position.set(6, 3, 5);
+    scene.add(rubyLight);
 
     const cyanLight = new THREE.PointLight(0xb7e5ff, 90, 35);
     cyanLight.position.set(5, -2, 6);
@@ -300,6 +314,12 @@ export default function GlassUniverse({
 
     const glassMaterials = [
       makeGlass({}),
+      makeGlass({
+        color: "#ffe5ec",
+        attenuationColor: new THREE.Color(BRAND.ruby),
+        attenuationDistance: 5,
+        roughness: 0.045,
+      }),
       makeGlass({
         color: "#d8ecff",
         thickness: 2,
@@ -694,9 +714,16 @@ export default function GlassUniverse({
       scene.environmentRotation.x = Math.sin(time * 0.2) * 0.025;
       glintLight.position.x = Math.sin(time * 0.7) * 8;
       glintLight.position.y = Math.cos(time * 0.5) * 3;
+      rubyLight.position.x = 5.5 + Math.sin(time * 0.3) * 1.2;
+      rubyLight.position.y = 2.5 + Math.cos(time * 0.24) * 0.8;
 
       renderer.render(scene, camera);
       lastRenderTime = now;
+
+      if (!hasStarted) {
+        hasStarted = true;
+        startedCallbackRef.current?.();
+      }
 
       if (!assembled || isReplaying || !reducedMotion) {
         animationId = requestAnimationFrame(animate);
