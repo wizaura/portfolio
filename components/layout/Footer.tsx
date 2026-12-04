@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Mail,
 } from "lucide-react";
+import CurrentYear from "./CurrentYear";
 
 const navLinks = [
   ["About", "#about"],
@@ -161,8 +162,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-3 px-1 pt-5 font-mono text-[9px] tracking-[0.12em] text-[#d0c4c4] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
-            MELBIN MATHEW. ALL RIGHTS RESERVED.
+            © <CurrentYear /> MELBIN MATHEW. ALL RIGHTS RESERVED.
           </p>
           <a
             href="#home"
