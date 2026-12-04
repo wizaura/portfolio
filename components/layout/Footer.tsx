@@ -160,7 +160,10 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 px-1 pt-5 font-mono text-[9px] tracking-[0.12em] text-[#d0c4c4] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} MELBIN MATHEW. ALL RIGHTS RESERVED.</p>
+          <p>
+            © <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
+            MELBIN MATHEW. ALL RIGHTS RESERVED.
+          </p>
           <a
             href="#home"
             className="group inline-flex items-center gap-2 self-start text-[#AFC3D7] transition-colors hover:text-white sm:self-auto"
