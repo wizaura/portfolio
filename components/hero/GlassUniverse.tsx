@@ -26,11 +26,11 @@ type GlassShard = {
 
 /* ---------- Brand palette (from globals.css) ---------- */
 const BRAND = {
-  background: "#071426",
-  surface: "#142D4E",
+  background: "#203B59",
+  surface: "#375270",
   accent: "#48B8FF",
-  ruby: "#FF536F",
-  ice: "#B7E5FF", // same light stop used in .text-gradient
+  ruby: "#F47F9A",
+  ice: "#EAF8FF",
   foreground: "#F0F6FF",
 };
 
@@ -51,13 +51,13 @@ function createBackdropTexture() {
   ctx.fillRect(0, 0, 1024, 512);
 
   const orbs: [number, number, number, string][] = [
-    [820, 150, 300, "rgba(72,184,255,0.42)"],
-    [760, 120, 230, "rgba(255,70,105,0.3)"],
-    [390, 105, 180, "rgba(219,48,104,0.16)"],
-    [220, 380, 260, "rgba(72,184,255,0.22)"],
-    [560, 300, 200, "rgba(183,229,255,0.2)"],
-    [950, 440, 220, "rgba(72,184,255,0.3)"],
-    [80, 60, 180, "rgba(20,45,78,0.9)"],
+    [820, 150, 300, "rgba(87,190,245,0.4)"],
+    [760, 120, 230, "rgba(244,127,154,0.22)"],
+    [390, 105, 180, "rgba(214,115,161,0.15)"],
+    [220, 380, 260, "rgba(89,175,224,0.3)"],
+    [560, 300, 200, "rgba(234,248,255,0.34)"],
+    [950, 440, 220, "rgba(87,190,245,0.36)"],
+    [80, 60, 180, "rgba(25,73,110,0.22)"],
   ];
   for (const [x, y, r, color] of orbs) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -73,8 +73,8 @@ function createBackdropTexture() {
     const x = Math.random() * 1024;
     const y = Math.random() * 512;
     const len = 80 + Math.random() * 260;
-    ctx.strokeStyle = `rgba(183,229,255,${0.06 + Math.random() * 0.24})`;
-    ctx.lineWidth = 1 + Math.random() * 2.5;
+    ctx.strokeStyle = `rgba(234,248,255,${0.12 + Math.random() * 0.28})`;
+    ctx.lineWidth = 0.8 + Math.random() * 1.8;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + len * 0.85, y - len * 0.5);
@@ -126,7 +126,7 @@ function createStudioEnvironment() {
   const ctx = canvas.getContext("2d")!;
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, BRAND.ice);
-  g.addColorStop(0.28, "#f6a9ba");
+  g.addColorStop(0.28, "#F6B7C5");
   g.addColorStop(0.45, BRAND.surface);
   g.addColorStop(1, BRAND.background);
   ctx.fillStyle = g;
@@ -156,11 +156,11 @@ function createStudioEnvironment() {
   };
 
   addPanel(18, 1.4, [0, 14, 8], [9, 11, 13]);
-  addPanel(12, 1.1, [8, 9, 5], [5, 1.8, 2.6]);
+  addPanel(12, 1.1, [8, 9, 5], [7, 3.8, 4.6]);
   addPanel(1.2, 16, [-16, 2, 6], [5, 8, 11]);
   addPanel(1.2, 16, [16, -1, 4], [4, 8, 11]);
-  addPanel(10, 0.8, [0, -9, 12], [3, 5, 8]);
-  addPanel(6, 6, [-8, 8, -14], [3, 5, 7]);
+  addPanel(10, 0.8, [0, -9, 12], [5, 7, 9]);
+  addPanel(6, 6, [-8, 8, -14], [5, 7, 9]);
 
   return env;
 }
@@ -241,13 +241,13 @@ export default function GlassUniverse({
     fitBackdrop(16, 10);
 
     /* ---------- Lights (brand colors) ---------- */
-    scene.add(new THREE.AmbientLight(0x48b8ff, 0.12));
+    scene.add(new THREE.AmbientLight(0x9ee2ff, 0.2));
 
-    const blueLight = new THREE.PointLight(0x48b8ff, 120, 40);
+    const blueLight = new THREE.PointLight(0x72ceff, 120, 40);
     blueLight.position.set(-5, 4, 7);
     scene.add(blueLight);
 
-    const rubyLight = new THREE.PointLight(0xff536f, 52, 30);
+    const rubyLight = new THREE.PointLight(0xf47f9a, 42, 30);
     rubyLight.position.set(6, 3, 5);
     scene.add(rubyLight);
 

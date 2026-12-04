@@ -29,7 +29,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="midnight-hero relative isolate min-h-[85svh] overflow-hidden bg-[#071426] sm:min-h-[100svh]"
+      className="midnight-hero relative isolate min-h-[85svh] overflow-hidden bg-[#1c6dde] sm:min-h-[100svh]"
     >
       <StartupLoader visible={!glassStarted && !fallbackComplete} />
 
