@@ -104,15 +104,15 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative isolate overflow-hidden px-6 py-24 text-[#F0F6FF] sm:px-12 sm:py-32 lg:px-20"
+      className="relative isolate overflow-hidden px-6 py-12 text-[#F0F6FF] sm:px-12 lg:px-20 sm:py-16"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_24%,rgba(27,117,187,0.18),transparent_58%),linear-gradient(180deg,rgba(7,20,38,0.12),rgba(7,20,38,0.42))]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_24%,rgba(27,117,187,0.18),transparent_58%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-[1500px]">
-        <div className="mb-12 flex flex-col justify-between gap-8 md:mb-16 md:flex-row md:items-end">
+        <div className="mb-6 flex flex-col justify-between gap-6 md:mb-8 md:flex-row md:items-end">
           <div className="max-w-3xl">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
@@ -138,7 +138,7 @@ export default function Projects() {
             </motion.h2>
           </div>
 
-          <p className="max-w-sm text-sm leading-7 text-[#B4C8DC] [text-shadow:0_2px_20px_rgba(7,20,38,0.85)] sm:text-base sm:leading-8">
+          <p className="max-w-sm text-sm leading-7 text-justify text-[#B4C8DC] [text-shadow:0_2px_20px_rgba(7,20,38,0.85)] sm:text-base sm:leading-8">
             A closer look at the ideas, interfaces, and systems brought to life
             through thoughtful design and engineering.
           </p>

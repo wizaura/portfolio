@@ -1,14 +1,9 @@
 export interface Project {
   id: string;
   title: string;
-  /** One or two short lines. */
   description: string;
-  /** Shown as a short line of text on the card (the first four are used). */
   tech: string[];
-  /** Live site (opens in a new tab). */
   href: string;
-  /** Screenshot of the site. Put files in /public/images/projects/.
-      If the file is missing, a wireframe placeholder is shown instead. */
   image: string;
 }
 

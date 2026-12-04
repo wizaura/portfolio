@@ -48,8 +48,7 @@ export default function RootLayout({
               aria-hidden="true"
               className="pointer-events-none fixed inset-0 z-0 bg-[#071426]"
               style={{
-                backgroundImage:
-                  "linear-gradient(rgba(7,20,38,0.34), rgba(7,20,38,0.58)), url('/images/universe.jpg')",
+                backgroundImage: "url('/images/universe.jpg')",
                 backgroundPosition: "center",
                 backgroundSize: "cover",
               }}

@@ -45,7 +45,7 @@ export default function About() {
         <div className="absolute inset-0 bg-transparent lg:hidden" />
       </div>
 
-      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-end px-6 pb-16 pt-[calc(60px+min(30svh,100vw)+2.5rem)] md:px-12 md:pt-[calc(60px+min(36svh,100vw)+3.5rem)] lg:items-center lg:px-20 lg:pb-24 lg:pt-32">
+      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-end px-6 pb-4 pt-[calc(60px+min(30svh,100vw)+1rem)] md:px-12 md:pt-[calc(60px+min(36svh,100vw)+1rem)] lg:items-center lg:px-20 lg:pt-4">
         <div className="pointer-events-auto w-full max-w-[620px]">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -79,7 +79,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="mt-6 max-w-lg text-sm leading-7 text-[#B4C8DC] [text-shadow:0_2px_24px_rgba(7,20,38,0.85)] sm:text-base sm:leading-8 lg:mt-8"
+            className="mt-6 max-w-lg text-sm leading-7 text-justify text-[#B4C8DC] [text-shadow:0_2px_24px_rgba(7,20,38,0.85)] sm:text-base sm:leading-8 lg:mt-8"
           >
             I&apos;m Melbin Mathew, a Full Stack Developer passionate about
             engineering digital experiences and building products that solve

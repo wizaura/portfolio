@@ -30,14 +30,9 @@ export default function Capabilities() {
   return (
     <section
       id="skills"
-      className="relative isolate min-h-[100svh] overflow-hidden text-[#F0F6FF]"
+      className="relative isolate overflow-hidden text-[#F0F6FF]"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-transparent"
-      />
-
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] items-center px-6 py-24 sm:px-12 sm:py-16 lg:px-20 lg:py-24">
+      <div className="relative z-10 mx-auto flex max-w-[1500px] items-center px-6 py-4 sm:px-12 lg:px-20">
         <div className="grid w-full items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 xl:gap-20">
           <div className="max-w-[620px]">
             <motion.div
@@ -65,7 +60,7 @@ export default function Capabilities() {
               to <span className="text-gradient">infrastructure.</span>
             </motion.h2>
 
-            <p className="mt-5 max-w-xl text-sm leading-7 text-[#B4C8DC] [text-shadow:0_2px_20px_rgba(7,20,38,0.9)] sm:text-base sm:leading-8">
+            <p className="mt-5 max-w-xl text-sm leading-7 text-justify text-[#B4C8DC] [text-shadow:0_2px_20px_rgba(7,20,38,0.9)] sm:text-base sm:leading-8">
               I work across the full product lifecycle, shaping clear user
               experiences and the dependable systems behind them. Choose an area
               to explore the tools I use.
@@ -82,7 +77,7 @@ export default function Capabilities() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActiveIndex(index)}
-                    size="sm"
+                    size="md"
                     radius={12}
                     color={selected ? "#48B8FF" : "#7291B0"}
                     className={`min-h-12 w-full !px-3 !py-3 text-left text-xs font-medium transition-all duration-300 sm:!px-4 ${
@@ -102,7 +97,7 @@ export default function Capabilities() {
                       />
                     }
                   >
-                    <span className={`flex min-w-0 items-center gap-2 ${selected ? "text-white" : "text-[#B4C8DC]"}`}>
+                    <span className={`flex min-w-0 items-center gap-2 ${selected ? "text-white" : "text-[#ced7e0]"}`}>
                       <Icon size={15} className="shrink-0 text-[#76CCFF]" />
                       <span className="truncate">{capability.title}</span>
                     </span>

@@ -716,9 +716,6 @@ export default function CapabilityScene({
       ref={mountRef}
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Real buttons, kept over each shard by the animation loop. They give
-          the shards click, keyboard focus and screen-reader labels. Hidden
-          until the section first appears. */}
       {shown.map((item, i) => (
         <button
           key={item.id}

@@ -336,6 +336,7 @@ interface GlassShardsProps {
 export default function GlassShards({ links }: GlassShardsProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const anchorRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const resumeLabelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -819,6 +820,12 @@ export default function GlassShards({ links }: GlassShardsProps) {
           anchor.style.width = `${rPx * 2}px`;
           anchor.style.height = `${rPx * 2}px`;
           anchor.style.transform = `translate3d(${x - rPx}px, ${y - rPx}px, 0)`;
+
+          if (links[i]?.kind === "resume" && resumeLabelRef.current) {
+            // Keep the label centered under the icon as the anchor follows
+            // the shard's position and scale. Fade it in with the shard.
+            resumeLabelRef.current.style.opacity = `${e}`;
+          }
         }
       });
 
@@ -941,7 +948,10 @@ export default function GlassShards({ links }: GlassShardsProps) {
           className="pointer-events-auto absolute left-0 top-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#48B8FF]"
         >
           {link.kind === "resume" && (
-            <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap font-mono text-[8px] tracking-[0.2em] text-white/60 [text-shadow:0_1px_5px_rgba(7,20,38,0.9)]">
+            <span
+              ref={resumeLabelRef}
+              className="pointer-events-none absolute left-1/2 top-[82%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[8px] tracking-[0.2em] text-white/75 [text-shadow:0_1px_5px_rgba(7,20,38,0.9)]"
+            >
               RESUME
             </span>
           )}
