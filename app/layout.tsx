@@ -1,10 +1,15 @@
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Space_Grotesk,
   Inter,
   Space_Mono,
 } from "next/font/google";
+
+import Script from "next/script";
+
+import ServiceWorker from "@/components/pwa/ServiceWorker";
+import { CAPTURE_SCRIPT } from "@/components/pwa/installPrompt";
 
 import "./globals.css";
 
@@ -27,7 +32,23 @@ const spaceMono = Space_Mono({
 export const metadata: Metadata = {
   title: "Melbin Mathew | Full Stack Developer",
   description:
-    "Exploring technology, engineering digital experiences, and building products for the future.",
+    "Full stack developer designing, building and launching fast websites and apps for businesses.",
+  applicationName: "Melbin Mathew",
+  // Installed on an iPhone: full screen, dark status bar over the universe.
+  appleWebApp: {
+    capable: true,
+    title: "Melbin",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#071426",
+  // Lets the dock use the safe-area insets on notched phones.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -40,7 +61,13 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${inter.variable} ${spaceMono.variable}`}
       >
+        {/* Catches the browser's one-time install offer before React loads,
+            for the Install button in the dock */}
+        <Script id="install-prompt-capture" strategy="beforeInteractive">
+          {CAPTURE_SCRIPT}
+        </Script>
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

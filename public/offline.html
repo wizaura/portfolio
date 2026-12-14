@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071426" />
+    <title>Offline | Melbin Mathew</title>
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body {
+        display: flex; align-items: center; justify-content: center;
+        padding: 24px; box-sizing: border-box;
+        background: radial-gradient(ellipse at 50% 35%, #12355d 0%, #071426 65%);
+        color: #f0f6ff; text-align: center;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .card {
+        max-width: 360px; padding: 36px 28px; border-radius: 24px;
+        border: 1px solid rgba(150, 215, 255, 0.22);
+        background: linear-gradient(160deg, rgba(150, 215, 255, 0.08), rgba(7, 20, 38, 0.6));
+        backdrop-filter: blur(12px);
+      }
+      img { width: 64px; height: 64px; object-fit: contain; }
+      .eyebrow { margin: 22px 0 0; font: 11px/1 ui-monospace, monospace; letter-spacing: 0.28em; color: #79d0ff; }
+      h1 { margin: 12px 0 0; font-size: 26px; letter-spacing: -0.03em; }
+      p { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #b4c8dc; }
+      button {
+        margin-top: 24px; padding: 12px 22px; border-radius: 14px; cursor: pointer;
+        border: 1px solid rgba(150, 215, 255, 0.35); background: rgba(72, 184, 255, 0.15);
+        color: #fff; font: 600 15px system-ui, sans-serif;
+      }
+      button:hover { background: rgba(72, 184, 255, 0.25); }
+      a { color: #8bd8ff; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/images/logo.png" alt="" />
+      <p class="eyebrow">OFFLINE</p>
+      <h1>You&rsquo;re offline.</h1>
+      <p>
+        The universe needs a connection for its first visit. Reconnect and try
+        again, or email
+        <a href="mailto:melbinmathew.dev@gmail.com">melbinmathew.dev@gmail.com</a>.
+      </p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

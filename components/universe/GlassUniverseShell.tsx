@@ -13,6 +13,7 @@ import {
 import dynamic from "next/dynamic";
 import Image from "next/image";
 
+import InstallButton from "@/components/pwa/InstallButton";
 import { GlassPanel } from "@/components/ui/GlassButton";
 import HeroSlide from "./HeroSlide";
 
@@ -405,6 +406,7 @@ export default function GlassUniverseShell() {
                 );
               })}
           </AnimatePresence>
+          <InstallButton />
         </GlassPanel>
       </nav>
     </div>
