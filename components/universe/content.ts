@@ -8,11 +8,67 @@ import { projects } from "@/components/projects/projects-data";
 
 export const person = {
   name: "Melbin Mathew",
-  jobTitle: "Full Stack Developer",
+  jobTitle: "Web Developer & SEO Specialist",
   email: "melbinmathew.dev@gmail.com",
   tagline:
-    "Full stack developer who designs, builds and launches fast, search-friendly websites and apps for businesses.",
+    "Freelance web developer and SEO specialist who designs, builds and launches fast, search-friendly websites and apps for businesses worldwide.",
 };
+
+/*
+ * Search and AI-visibility data. Used only in metadata, structured data and
+ * llms.txt; the visible site doesn't show these.
+ */
+
+/** Remote work for clients anywhere; these markets are named explicitly. */
+export const areasServed = [
+  { name: "United States", code: "US" },
+  { name: "Canada", code: "CA" },
+  { name: "United Arab Emirates", code: "AE" },
+];
+
+/** What people type when they're looking for someone like you. */
+export const searchKeywords = [
+  "web developer",
+  "freelance web developer",
+  "SEO specialist",
+  "SEO expert",
+  "full stack developer",
+  "website developer for small business",
+  "Next.js developer",
+  "React developer",
+  "web app developer",
+  "mobile app developer",
+  "technical SEO",
+  "website design and development",
+  "web developer USA",
+  "web developer Canada",
+  "web developer Dubai",
+  "SEO specialist UAE",
+  "remote web developer",
+];
+
+/** Services with a sentence each, for structured data and AI summaries. */
+export const serviceDetails = [
+  {
+    name: "Website design & development",
+    description:
+      "Custom, fast, mobile-first business websites built with React and Next.js, structured to rank on Google from day one.",
+  },
+  {
+    name: "Web app & platform development",
+    description:
+      "Booking systems, dashboards, logins, APIs and integrations built with Node.js, NestJS and modern databases.",
+  },
+  {
+    name: "Mobile app development",
+    description: "Mobile and web apps built around real users, with a solid backend behind them.",
+  },
+  {
+    name: "SEO services",
+    description:
+      "Technical SEO, site speed, structured data and search-friendly content structure to grow organic traffic.",
+  },
+];
 
 export const socialLinks = [
   { kind: "linkedin", label: "LinkedIn", href: "https://linkedin.com/in/melbinmathewm" },

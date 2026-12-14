@@ -9,6 +9,7 @@ import {
 import Script from "next/script";
 
 import ServiceWorker from "@/components/pwa/ServiceWorker";
+import { SITE_URL } from "@/lib/site";
 import { CAPTURE_SCRIPT } from "@/components/pwa/installPrompt";
 
 import "./globals.css";
@@ -30,9 +31,11 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Melbin Mathew | Full Stack Developer",
+  // Base for every absolute URL: canonical, preview image, sitemap links.
+  metadataBase: new URL(SITE_URL),
+  title: "Melbin Mathew | Web Developer & SEO Specialist",
   description:
-    "Full stack developer designing, building and launching fast websites and apps for businesses.",
+    "Freelance web developer and SEO specialist building fast, search-friendly websites and apps for businesses in the USA, Canada, UAE and worldwide.",
   applicationName: "Melbin Mathew",
   // Installed on an iPhone: full screen, dark status bar over the universe.
   appleWebApp: {

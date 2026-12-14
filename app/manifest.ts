@@ -7,10 +7,10 @@ import { person } from "@/components/universe/content";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: `${person.name} | Websites & Apps`,
+    name: `${person.name} | Web Developer & SEO Specialist`,
     short_name: "Melbin",
     description:
-      "Full stack developer designing, building and launching fast websites and apps for businesses.",
+      "Freelance web developer and SEO specialist building fast, search-friendly websites and apps for businesses worldwide.",
     start_url: "/",
     scope: "/",
     display: "standalone",
