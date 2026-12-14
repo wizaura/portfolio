@@ -7,8 +7,6 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
-import HeroNavigation from "@/components/hero/HeroNavigation";
-import ScrollUniverseBackground from "@/components/layout/ScrollUniverseBackground";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
@@ -42,11 +40,7 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${inter.variable} ${spaceMono.variable}`}
       >
-        <div className="relative min-h-screen bg-[#071426]">
-          <ScrollUniverseBackground />
-          <HeroNavigation />
-          <div className="relative z-10">{children}</div>
-        </div>
+        {children}
       </body>
     </html>
   );

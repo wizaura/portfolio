@@ -14,10 +14,10 @@ export interface ShardLink {
 
 /* ---------- Brand palette (from globals.css) ---------- */
 const BRAND = {
-  background: "#071426",
-  surface: "#142D4E",
-  accent: "#48B8FF",
-  ice: "#B7E5FF",
+  background: "#10243B",
+  surface: "#21486B",
+  accent: "#69C8FF",
+  ice: "#E0F4FF",
   foreground: "#F0F6FF",
 };
 
@@ -110,7 +110,7 @@ function createBackdropTexture() {
     [930, 430, 230, "rgba(72,184,255,0.32)"],
     [640, 120, 210, "rgba(183,229,255,0.24)"],
     [560, 420, 200, "rgba(72,184,255,0.2)"],
-    [110, 300, 280, "rgba(20,45,78,0.9)"],
+    [110, 300, 280, "rgba(35,76,111,0.5)"],
   ];
   for (const [x, y, r, color] of orbs) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -331,9 +331,42 @@ const rand = (range: number) => (Math.random() - 0.5) * range;
 
 interface GlassShardsProps {
   links: ShardLink[];
+  /** Scales the whole cluster (shards and the gaps between them). 1 = default. */
+  size?: number;
+  /**
+   * "blue": brand-tinted glass. "green": like real float glass, clear faces
+   * with a sea-green tint that builds up at the edges and thick parts.
+   */
+  tint?: "blue" | "green";
 }
 
-export default function GlassShards({ links }: GlassShardsProps) {
+/* Per-tint colours. Only the attenuation (the colour light picks up while
+   travelling through the glass) changes much, so faces stay clear and the
+   green gathers where the glass is thickest, as it does in real glass. */
+const TINTS = {
+  blue: {
+    base: ["#f4faff", "#f5fbff", "#e8f5ff", "#ffffff"],
+    attenuation: BRAND.accent,
+    attenuationScale: 1,
+    edge: BRAND.ice,
+    backdrop: "#ffffff", // no change to the blue backdrop the glass refracts
+  },
+  green: {
+    base: ["#f3fbf7", "#f4fcf8", "#e9f7f0", "#fbfffd"],
+    attenuation: "#8fdcb8",
+    attenuationScale: 1.1,
+    edge: "#c9f5e2",
+    // Pulls the refracted blue backdrop toward a neutral grey-green, so the
+    // glass reads as clear glass rather than blue.
+    backdrop: "#b4d2c4",
+  },
+} as const;
+
+export default function GlassShards({
+  links,
+  size = 1,
+  tint = "blue",
+}: GlassShardsProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const anchorRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const resumeLabelRef = useRef<HTMLSpanElement>(null);
@@ -395,6 +428,7 @@ export default function GlassShards({ links }: GlassShardsProps) {
     const backdropTexture = createBackdropTexture();
     const backdropMaterial = new THREE.MeshBasicMaterial({
       map: backdropTexture,
+      color: TINTS[tint].backdrop,
       transparent: false,
       blending: THREE.NoBlending,
       toneMapped: false,
@@ -434,9 +468,10 @@ export default function GlassShards({ links }: GlassShardsProps) {
     /* ---------- Materials ---------- */
     const scratchMap = createScratchTexture();
 
+    const glassTint = TINTS[tint];
     const makeGlass = (opts: Partial<THREE.MeshPhysicalMaterialParameters>) =>
       new THREE.MeshPhysicalMaterial({
-        color: "#e6f3ff",
+        color: glassTint.base[0],
         metalness: 0,
         roughness: 0.035,
         transmission: 1,
@@ -447,18 +482,20 @@ export default function GlassShards({ links }: GlassShardsProps) {
         clearcoatRoughness: 0.03,
         specularIntensity: 1,
         specularColor: new THREE.Color("#ffffff"),
-        attenuationColor: new THREE.Color(BRAND.accent),
-        attenuationDistance: 4,
+        attenuationColor: new THREE.Color(glassTint.attenuation),
         bumpMap: scratchMap,
         bumpScale: 0.3,
         side: THREE.FrontSide,
         ...opts,
+        // Shorter distance = stronger tint through thick glass.
+        attenuationDistance:
+          (opts.attenuationDistance ?? 4) * glassTint.attenuationScale,
       });
 
     // Thicker, slightly tinted glass for the logo shards. Kept fairly clear
     // so the logo stays readable.
     const socialMaterial = makeGlass({
-      color: "#eaf6ff",
+      color: glassTint.base[1],
       thickness: 2.2,
       ior: 1.52,
       dispersion: 0.5,
@@ -469,13 +506,13 @@ export default function GlassShards({ links }: GlassShardsProps) {
     const smallMaterials = [
       makeGlass({}),
       makeGlass({
-        color: "#d8ecff",
+        color: glassTint.base[2],
         thickness: 2,
         attenuationDistance: 3,
         roughness: 0.06,
       }),
       makeGlass({
-        color: "#f0f6ff",
+        color: glassTint.base[3],
         thickness: 1,
         ior: 1.46,
         attenuationDistance: 5.5,
@@ -484,9 +521,9 @@ export default function GlassShards({ links }: GlassShardsProps) {
     ];
 
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: BRAND.ice,
+      color: glassTint.edge,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.42,
       depthWrite: false,
     });
 
@@ -615,7 +652,8 @@ export default function GlassShards({ links }: GlassShardsProps) {
       if (stacked) {
         // Phones and tablets: the logo shards sit close to the section top.
         const stackedHeight = cw < 768 ? 0.3 : 0.36;
-        const boxH = Math.min(window.innerHeight * stackedHeight, cw) * unitsPerPx;
+        const boxH =
+          Math.min(window.innerHeight * stackedHeight * size, cw) * unitsPerPx;
         const cy = viewH / 2 - STACKED_TOP_PX * unitsPerPx - boxH / 2;
 
         const scale = cw < 640 ? PHONE_SHARD_SCALE : ABOUT_SHARD_SCALE;
@@ -635,15 +673,17 @@ export default function GlassShards({ links }: GlassShardsProps) {
         smallCount = STACKED_SMALL;
       } else {
         // Desktop: cluster on the right of the text.
-        radius = SOCIAL_R * ABOUT_SHARD_SCALE;
-        const cx = Math.min(viewW * 0.24, viewW / 2 - 1.7 - radius - 0.3);
+        radius = SOCIAL_R * ABOUT_SHARD_SCALE * size;
+        const cx = Math.min(viewW * 0.24, viewW / 2 - 1.7 * size - radius - 0.3);
 
-        centers = [
-          [cx - 1.4, 2.1],
-          [cx + 1.4, 1.5],
-          [cx - 1.5, -1.6],
-          [cx + 1.2, -2.0],
-        ];
+        centers = (
+          [
+            [-1.4, 2.1],
+            [1.4, 1.5],
+            [-1.5, -1.6],
+            [1.2, -2.0],
+          ] as [number, number][]
+        ).map(([x, y]) => [cx + x * size, y * size]);
         region = {
           xMin: cx - 4.6,
           xMax: viewW / 2 - 0.3,
@@ -923,7 +963,7 @@ export default function GlassShards({ links }: GlassShardsProps) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [links]);
+  }, [links, size, tint]);
 
   return (
     <div

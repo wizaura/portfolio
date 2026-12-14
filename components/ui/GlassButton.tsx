@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "motion/react";
 
 import {
   useRef,
-  useId,
   type CSSProperties,
   type MouseEventHandler,
   type PointerEvent as ReactPointerEvent,
@@ -109,16 +108,15 @@ function glassStyle(color: string, radius: number | string): CSSProperties {
     borderRadius: radius,
 
     background: `linear-gradient(155deg,
-      rgba(255,255,255,0.07),
-      rgba(255,255,255,0.01) 42%,
+      rgba(150,215,255,0.06),
+      rgba(150,215,255,0.01) 42%,
       color-mix(in srgb, ${color} 7%, transparent))`,
 
     backdropFilter: BACKDROP,
     WebkitBackdropFilter: BACKDROP,
 
     boxShadow: `
-      inset 2px 2px 1px -1px rgba(130,225,255,0.28),
-      inset -2px -2px 1px -1px rgba(255,170,205,0.18),
+      inset 2px 2px 1px -1px rgba(130,225,255,0.18),
       0 1px 1px rgba(0,8,24,0.3),
       0 10px 24px -6px rgba(0,8,24,0.5),
       0 16px 24px -12px color-mix(in srgb, ${color} 55%, transparent)
@@ -131,16 +129,9 @@ function glassStyle(color: string, radius: number | string): CSSProperties {
    Layered from the inside out, the way light behaves in real glass.
 -------------------------------------------------- */
 
-function GlassSurface({
-  reducedMotion = false,
-}: {
-  reducedMotion?: boolean | null;
-}) {
-  // Stagger the idle glint so several buttons never flash in sync.
-  const uid = useId();
-  const delay =
-    (Array.from(uid).reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 40) / 10;
-
+function GlassSurface() {
+  // No white glare: depth comes from the tinted caustic and a soft
+  // glass-blue rim instead of bright reflections.
   return (
     <span
       aria-hidden="true"
@@ -158,119 +149,43 @@ function GlassSurface({
       {/* 2. Caustic: light bent through the glass pools at the bottom,
              tinted by the glass color */}
       <span
-        className="absolute inset-x-[6%] bottom-0 h-[42%] opacity-60"
+        className="absolute inset-x-[6%] bottom-0 h-[42%] opacity-40"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--glass) 70%, white) 0%, transparent 68%)",
+            "radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--glass) 85%, transparent) 0%, transparent 68%)",
         }}
       />
       <span
         className="absolute inset-x-[9%] bottom-[1.5px] h-px"
         style={{
           background:
-            "linear-gradient(90deg, transparent, rgba(255,255,255,0.6) 30%, rgba(255,255,255,0.6) 70%, transparent)",
+            "linear-gradient(90deg, transparent, color-mix(in srgb, var(--glass) 55%, transparent) 30%, color-mix(in srgb, var(--glass) 55%, transparent) 70%, transparent)",
         }}
       />
 
-      {/* 3. Sky reflection: a curved, bright cap on the upper half.
-             It slides a little with the pointer. */}
+      {/* 3. Soft glow that follows the pointer, in the glass color */}
       <span
-        className="absolute inset-x-[1.5px] top-[1.5px] h-[48%] rounded-[inherit]"
+        className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         style={{
           background:
-            "linear-gradient(180deg, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0.18) 55%, rgba(255,255,255,0.03) 100%)",
-          clipPath: "ellipse(78% 100% at 50% 0%)",
-          transform: "translateX(calc((var(--px) - 0.5) * 6px))",
+            "radial-gradient(120px circle at var(--mx) var(--my), color-mix(in srgb, var(--glass) 22%, transparent), transparent 70%)",
         }}
       />
 
-      {/* 4. Window reflections: crisp bands, like light bars mirrored in
-             the surface. They shift against the pointer for parallax. */}
-      <span
-        className="absolute inset-y-0 -inset-x-[6%] opacity-90"
-        style={{
-          background: `linear-gradient(104deg,
-            transparent 0 16%,
-            rgba(255,255,255,0.38) 16% 19.5%,
-            transparent 19.5% 22%,
-            rgba(255,255,255,0.16) 22% 23%,
-            transparent 23% 62%,
-            rgba(255,255,255,0.12) 62% 63.5%,
-            rgba(255,255,255,0.26) 63.5% 65%,
-            transparent 65%)`,
-          transform: "translateX(calc((var(--px) - 0.5) * -26px))",
-        }}
-      />
-
-      {/* 5. Point-light reflections: small, bright and sharp */}
-      <span
-        className="absolute left-[9%] top-[14%] h-[14%] w-[22%] -rotate-[8deg]"
-        style={{
-          background:
-            "radial-gradient(ellipse, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)",
-        }}
-      />
-      <span
-        className="absolute bottom-[16%] right-[10%] h-[10%] w-[14%] rotate-[8deg]"
-        style={{
-          background:
-            "radial-gradient(ellipse, rgba(255,255,255,0.4), rgba(255,255,255,0) 70%)",
-        }}
-      />
-
-      {/* 6. Glint that follows the pointer */}
-      <span
-        className="absolute inset-0 opacity-60 transition-opacity duration-500 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(120px circle at var(--mx) var(--my), rgba(235,248,255,0.22), transparent 70%)",
-        }}
-      />
-
-      {/* 7. Idle glint: a bright band sweeps across now and then */}
-      <motion.span
-        initial={false}
-        animate={reducedMotion ? { x: "-150%" } : { x: ["-150%", "650%"] }}
-        transition={
-          reducedMotion
-            ? { duration: 0 }
-            : {
-                duration: 1.6,
-                ease: [0.4, 0, 0.2, 1],
-                repeat: Infinity,
-                repeatDelay: 7,
-                delay,
-              }
-        }
-        className="absolute -inset-y-[30%] left-0 w-[24%]"
-        style={{
-          skewX: -20,
-          background: `linear-gradient(90deg,
-            transparent 0%,
-            rgba(255,255,255,0.10) 30%,
-            rgba(255,255,255,0.45) 47%,
-            rgba(255,255,255,0.12) 55%,
-            rgba(255,255,255,0.25) 70%,
-            transparent 100%)`,
-        }}
-      />
-
-      {/* 8. Rim: edges reflect most (Fresnel). A gradient ring, bright at the
-             top-left and bottom-right corners, with a hot spot that
-             follows the pointer. */}
+      {/* 4. Rim: a thin, tinted edge, a little stronger at the corners and
+             near the pointer */}
       <span
         className="absolute inset-0 rounded-[inherit]"
         style={{
-          padding: 1.5,
+          padding: 1,
           background: `
-            radial-gradient(80px circle at var(--mx) var(--my), rgba(255,255,255,0.95), transparent 70%),
+            radial-gradient(80px circle at var(--mx) var(--my), rgba(150,215,255,0.45), transparent 70%),
             linear-gradient(135deg,
-              rgba(255,255,255,0.95) 0%,
-              rgba(255,255,255,0.35) 22%,
-              rgba(255,255,255,0.06) 45%,
-              rgba(255,255,255,0.04) 58%,
-              rgba(255,255,255,0.4) 82%,
-              rgba(255,255,255,0.85) 100%)`,
+              rgba(150,215,255,0.38) 0%,
+              rgba(150,215,255,0.12) 25%,
+              rgba(150,215,255,0.04) 50%,
+              rgba(150,215,255,0.12) 75%,
+              rgba(150,215,255,0.3) 100%)`,
           WebkitMask:
             "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
           WebkitMaskComposite: "xor",
@@ -331,7 +246,7 @@ export default function GlassButton({
 
   const content = (
     <>
-      <GlassSurface reducedMotion={reduce} />
+      <GlassSurface />
 
       <span className={["relative z-10 inline-flex items-center gap-3 font-semibold text-white [text-shadow:0_2px_8px_rgba(0,8,24,0.85)]", contentClassName].join(" ")}>
         {children}
@@ -428,7 +343,7 @@ export function GlassPanel({
       style={glassStyle(color, radius)}
       className={[SURFACE_CLASS, "block", className].join(" ")}
     >
-      <GlassSurface reducedMotion={reduce} />
+      <GlassSurface />
 
       <div className={["relative z-10 min-w-0", contentClassName].join(" ")}>
         {children}

@@ -3,12 +3,14 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 
+import { SLAB_TINTS, type GlassTint } from "@/components/ui/glassTints";
+
 /* ---------- Brand palette (from globals.css) ---------- */
 const BRAND = {
-  background: "#071426",
-  surface: "#142D4E",
-  accent: "#48B8FF",
-  ice: "#B7E5FF",
+  background: "#10243B",
+  surface: "#21486B",
+  accent: "#69C8FF",
+  ice: "#E0F4FF",
 };
 
 /* The camera is placed so that 1 world unit = 100 screen px, whatever the
@@ -67,7 +69,7 @@ function createBackdropTexture() {
     [930, 430, 230, "rgba(72,184,255,0.3)"],
     [640, 120, 210, "rgba(183,229,255,0.22)"],
     [560, 420, 200, "rgba(72,184,255,0.18)"],
-    [110, 300, 280, "rgba(20,45,78,0.9)"],
+    [110, 300, 280, "rgba(35,76,111,0.5)"],
   ];
   for (const [x, y, r, color] of orbs) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -212,12 +214,15 @@ interface ProjectsSceneProps {
   cardRefs: MutableRefObject<(HTMLElement | null)[]>;
   /** Settles the pane into place when it first enters the viewport. */
   animateEntrance?: boolean;
+  /** Glass colour: brand "blue" (default) or real-glass "green". */
+  tint?: GlassTint;
 }
 
 export default function ProjectsScene({
   count,
   cardRefs,
   animateEntrance = false,
+  tint = "blue",
 }: ProjectsSceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
 
@@ -278,8 +283,10 @@ export default function ProjectsScene({
     /* ---------- Backdrop (what the glass refracts) ----------
        Drawn only into the glass's refraction buffer, never to the screen. */
     const backdropTexture = createBackdropTexture();
+    const glassTint = SLAB_TINTS[tint];
     const backdropMaterial = new THREE.MeshBasicMaterial({
       map: backdropTexture,
+      color: glassTint.backdrop,
       transparent: false,
       blending: THREE.NoBlending,
       toneMapped: false,
@@ -316,7 +323,7 @@ export default function ProjectsScene({
 
     const makeGlass = (opts: Partial<THREE.MeshPhysicalMaterialParameters>) =>
       new THREE.MeshPhysicalMaterial({
-        color: "#e6f3ff",
+        color: glassTint.base[0],
         metalness: 0,
         roughness: 0.035,
         transmission: 1,
@@ -327,25 +334,27 @@ export default function ProjectsScene({
         clearcoatRoughness: 0.03,
         specularIntensity: 1,
         specularColor: new THREE.Color("#ffffff"),
-        attenuationColor: new THREE.Color(BRAND.accent),
-        attenuationDistance: 4,
+        attenuationColor: new THREE.Color(glassTint.attenuation),
         bumpMap: scratchMap,
         bumpScale: 0.25,
         side: THREE.FrontSide,
         ...opts,
+        // Shorter distance = stronger tint through thick glass.
+        attenuationDistance:
+          (opts.attenuationDistance ?? 4) * glassTint.attenuationScale,
       });
 
     // Neighbouring cards get slightly different glass.
     const glassMaterials = [
       makeGlass({}),
       makeGlass({
-        color: "#d8ecff",
+        color: glassTint.base[1],
         thickness: 1.3,
         attenuationDistance: 3,
         roughness: 0.05,
       }),
       makeGlass({
-        color: "#f0f6ff",
+        color: glassTint.base[2],
         thickness: 0.8,
         ior: 1.46,
         attenuationDistance: 5.5,
@@ -364,9 +373,9 @@ export default function ProjectsScene({
         mesh: null,
         rim: null,
         edgeMaterial: new THREE.LineBasicMaterial({
-          color: BRAND.ice,
+          color: glassTint.edge,
           transparent: true,
-          opacity: 0.3,
+          opacity: 0.42,
           depthWrite: false,
         }),
         material: glassMaterials[i % glassMaterials.length],
@@ -632,7 +641,7 @@ export default function ProjectsScene({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [count, cardRefs]);
+  }, [count, cardRefs, tint]);
 
   return (
     <div

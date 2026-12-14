@@ -3,11 +3,38 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+import { createSkillIconTexture, skillIcons } from "./skillIcons";
+
 interface GlassUniverseProps {
   onStarted?: () => void;
   onAssembled?: () => void;
   replayRef?: { current: (() => void) | null };
+  /** Light up a few glass shards with icons of what I do (code, apps, cloud...). */
+  showSkillIcons?: boolean;
+  /**
+   * "blue": brand-tinted glass. "green": like real float glass (matches the
+   * About shards), clear faces with sea green gathering in thick glass.
+   */
+  tint?: "blue" | "green";
 }
+
+/* Per-tint glass colours, in the order the glass variants are made:
+   default, warm accent, thick, thin, icon. */
+const TINTS = {
+  blue: {
+    base: ["#e6f3ff", "#ffe5ec", "#d8ecff", "#f0f6ff", "#eaf6ff"],
+    attenuation: ["#48B8FF", "#F47F9A", "#48B8FF", "#48B8FF", "#48B8FF"],
+    attenuationScale: 1,
+    backdrop: "#ffffff",
+  },
+  green: {
+    base: ["#eef9f3", "#f2fbf5", "#e3f4ea", "#f5fcf8", "#eefaf4"],
+    attenuation: ["#8fdcb8", "#a9e4c2", "#7fd4ad", "#8fdcb8", "#8fdcb8"],
+    attenuationScale: 1.1,
+    // Pulls the refracted blue backdrop toward a neutral grey-green.
+    backdrop: "#b4d2c4",
+  },
+} as const;
 
 type GlassShard = {
   batch: THREE.BatchedMesh;
@@ -169,6 +196,8 @@ export default function GlassUniverse({
   onStarted,
   onAssembled,
   replayRef,
+  showSkillIcons = false,
+  tint = "blue",
 }: GlassUniverseProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const startedCallbackRef = useRef(onStarted);
@@ -230,7 +259,10 @@ export default function GlassUniverse({
     const backdropTexture = createBackdropTexture();
     const backdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: backdropTexture })
+      new THREE.MeshBasicMaterial({
+        map: backdropTexture,
+        color: TINTS[tint].backdrop,
+      })
     );
     backdrop.position.z = -6;
     scene.add(backdrop);
@@ -291,9 +323,13 @@ export default function GlassUniverse({
 
     // Three slightly different glass types. Randomly assigned per shard,
     // so neighbouring pieces don't look identical.
-    const makeGlass = (opts: Partial<THREE.MeshPhysicalMaterialParameters>) =>
+    const glassTint = TINTS[tint];
+    // `variant` picks the tint colours (see TINTS) for this kind of glass.
+    const makeGlass = (
+      variant: number,
+      opts: Partial<THREE.MeshPhysicalMaterialParameters>
+    ) =>
       new THREE.MeshPhysicalMaterial({
-        color: "#e6f3ff",
         metalness: 0,
         roughness: 0.035,
         transmission: 1,
@@ -304,30 +340,29 @@ export default function GlassUniverse({
         clearcoatRoughness: 0.03,
         specularIntensity: 1,
         specularColor: new THREE.Color("#ffffff"),
-        attenuationColor: new THREE.Color(BRAND.accent),
-        attenuationDistance: 4,
         bumpMap: scratchMap,
         bumpScale: 0.3,
         side: THREE.FrontSide,
         ...opts,
+        color: glassTint.base[variant],
+        attenuationColor: new THREE.Color(glassTint.attenuation[variant]),
+        // Shorter distance = stronger tint through thick glass.
+        attenuationDistance:
+          (opts.attenuationDistance ?? 4) * glassTint.attenuationScale,
       });
 
     const glassMaterials = [
-      makeGlass({}),
-      makeGlass({
-        color: "#ffe5ec",
-        attenuationColor: new THREE.Color(BRAND.ruby),
+      makeGlass(0, {}),
+      makeGlass(1, {
         attenuationDistance: 5,
         roughness: 0.045,
       }),
-      makeGlass({
-        color: "#d8ecff",
+      makeGlass(2, {
         thickness: 2,
         attenuationDistance: 3,
         roughness: 0.06,
       }),
-      makeGlass({
-        color: "#f0f6ff",
+      makeGlass(3, {
         thickness: 1,
         ior: 1.46,
         attenuationDistance: 5.5,
@@ -355,6 +390,21 @@ export default function GlassUniverse({
       side: THREE.FrontSide,
     });
 
+    // Icon shards: the same glass, with a line icon glowing inside it.
+    const iconTextures = showSkillIcons
+      ? skillIcons.map((icon) => createSkillIconTexture(icon.draw))
+      : [];
+    const iconMaterials = iconTextures.map((texture, i) =>
+      makeGlass(4, {
+        emissive: new THREE.Color("#ffffff"),
+        emissiveMap: texture,
+        emissiveIntensity: 1.35,
+        thickness: 1.1,
+        roughness: 0.05,
+        attenuationDistance: i % 2 ? 5 : 4,
+      })
+    );
+
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -367,7 +417,25 @@ export default function GlassUniverse({
 
     const rand = (range: number) => (Math.random() - 0.5) * range;
 
-    function createTriangle(points: THREE.Vector2[]) {
+    // Centre and radius of the largest circle inside a triangle: the icon
+    // is drawn to fit that circle, so it never crosses the shard's edges.
+    function incircle(points: THREE.Vector2[]) {
+      const [A, B, C] = points;
+      const a = B.distanceTo(C);
+      const b = A.distanceTo(C);
+      const c = A.distanceTo(B);
+      const perimeter = a + b + c;
+      const area = Math.abs((B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y)) / 2;
+      return {
+        center: new THREE.Vector2(
+          (a * A.x + b * B.x + c * C.x) / perimeter,
+          (a * A.y + b * B.y + c * C.y) / perimeter
+        ),
+        radius: (2 * area) / perimeter,
+      };
+    }
+
+    function createTriangle(points: THREE.Vector2[], iconIndex?: number) {
       const center = new THREE.Vector2();
       points.forEach((p) => center.add(p));
       center.divideScalar(3);
@@ -398,7 +466,10 @@ export default function GlassUniverse({
         portraitBounds.top - center.y
       );
       const edgeT = THREE.MathUtils.smoothstep(edgeDist, 0, edgeMargin);
-      const isPortraitShard = edgeDist > 0 && Math.random() < edgeT;
+      const isIconShard = iconIndex !== undefined;
+      const isPortraitShard =
+        !isIconShard && edgeDist > 0 && Math.random() < edgeT;
+      const icon = isIconShard ? incircle(points) : null;
 
       // UVs: portrait shards sample the photo, glass shards sample scratches.
       const positions = geometry.getAttribute("position");
@@ -414,6 +485,18 @@ export default function GlassUniverse({
         const u = (x - b.left) / bw;
         const v = (y - b.bottom) / bh;
 
+        if (icon) {
+          // The icon texture's -1..1 box maps onto the incircle; the black
+          // border clamps across the rest of the shard.
+          const size = icon.radius * 2 * 1.12;
+          uvs.setXY(
+            i,
+            (x - icon.center.x) / size + 0.5,
+            (y - icon.center.y) / size + 0.5
+          );
+          continue;
+        }
+
         uvs.setXY(
           i,
           isPortraitShard ? THREE.MathUtils.clamp(u, 0, 1) : u * 3,
@@ -424,25 +507,36 @@ export default function GlassUniverse({
       }
       uvs.needsUpdate = true;
 
-      const material = isPortraitShard
+      const material = isIconShard
+        ? iconMaterials[iconIndex]
+        : isPortraitShard
         ? portraitMaterial
         : glassMaterials[Math.floor(Math.random() * glassMaterials.length)];
 
       // Portrait shards near the edge tilt and shift more, like pieces that
       // are starting to come loose. Centre shards stay almost flat.
       const looseness = isPortraitShard ? 1 - edgeT : 1;
-      const tilt = isPortraitShard ? 0.012 + looseness * 0.12 : 0.14;
+      // Icon shards sit almost flat and a little forward so the icon reads.
+      const tilt = isIconShard
+        ? 0.05
+        : isPortraitShard
+        ? 0.012 + looseness * 0.12
+        : 0.14;
 
       const target = new THREE.Vector3(
         center.x,
         center.y,
-        isPortraitShard ? 0.15 + looseness * rand(0.5) : rand(0.3)
+        isIconShard
+          ? 0.2
+          : isPortraitShard
+          ? 0.15 + looseness * rand(0.5)
+          : rand(0.3)
       );
 
       const targetRotation = new THREE.Euler(
         rand(tilt * 2),
         rand(tilt * 2),
-        isPortraitShard ? looseness * rand(0.12) : rand(0.1)
+        isIconShard ? 0 : isPortraitShard ? looseness * rand(0.12) : rand(0.1)
       );
 
       const start = target
@@ -563,6 +657,8 @@ export default function GlassUniverse({
         grid.push(row);
       }
 
+      const triangles: THREE.Vector2[][] = [];
+
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < columns; x++) {
           const a = grid[y][x];
@@ -571,14 +667,79 @@ export default function GlassUniverse({
           const d = grid[y + 1][x + 1];
 
           if (Math.random() > 0.5) {
-            createTriangle([a, b, d]);
-            createTriangle([a, d, c]);
+            triangles.push([a, b, d], [a, d, c]);
           } else {
-            createTriangle([a, b, c]);
-            createTriangle([b, d, c]);
+            triangles.push([a, b, c], [b, d, c]);
           }
         }
       }
+
+      const icons = pickIconShards(triangles, width, height, isMobile);
+      triangles.forEach((points, i) => createTriangle(points, icons.get(i)));
+    }
+
+    // Chooses a few well-spread shards for the icons, away from the
+    // portrait and from where the hero text sits over the glass.
+    function pickIconShards(
+      triangles: THREE.Vector2[][],
+      width: number,
+      height: number,
+      isMobile: boolean
+    ) {
+      const picked = new Map<number, number>();
+      if (!iconMaterials.length) return picked;
+
+      const clear = 0.35; // gap kept around the portrait
+      const inTextZone = (p: THREE.Vector2) =>
+        isMobile
+          ? p.y < height * 0.08 // text covers the lower half on phones
+          : p.x < width * 0.04 && Math.abs(p.y) < height * 0.36;
+      const nearPortrait = (p: THREE.Vector2) =>
+        p.x > portraitBounds.left - clear &&
+        p.x < portraitBounds.right + clear &&
+        p.y > portraitBounds.bottom - clear &&
+        p.y < portraitBounds.top + clear;
+
+      // On narrow screens the glass field is wider than what the camera
+      // shows, so only pick shards fully on screen.
+      const visibleHalfWidth =
+        (height * (container!.clientWidth / container!.clientHeight)) / 2;
+      const onScreen = (p: THREE.Vector2, r: number) =>
+        Math.abs(p.x) + r < visibleHalfWidth &&
+        Math.abs(p.y) + r < height / 2 &&
+        // Keep the top corners clear for the Shatter button and the logo.
+        !(Math.abs(p.x) > visibleHalfWidth - 1.3 && p.y > height / 2 - 1.1) &&
+        // ...the bottom centre for the section buttons...
+        !(p.y < -height / 2 + 1.6 && Math.abs(p.x) < 4) &&
+        // ...and the bottom-right corner for the logo.
+        !(p.x > visibleHalfWidth - 1.3 && p.y < -height / 2 + 1.3);
+
+      const candidates = triangles
+        .map((points, index) => ({ index, ...incircle(points) }))
+        .filter(
+          ({ center, radius }) =>
+            radius > 0.2 &&
+            onScreen(center, radius) &&
+            !inTextZone(center) &&
+            !nearPortrait(center)
+        )
+        .sort(() => Math.random() - 0.5);
+
+      const wanted = Math.min(iconMaterials.length, isMobile ? 4 : 9);
+      const spacing = isMobile ? 1.7 : 2.3;
+      const chosen: THREE.Vector2[] = [];
+      const order = skillIcons
+        .map((_, i) => i)
+        .sort(() => Math.random() - 0.5);
+
+      for (const candidate of candidates) {
+        if (chosen.length >= wanted) break;
+        if (chosen.some((p) => p.distanceTo(candidate.center) < spacing)) continue;
+        picked.set(candidate.index, order[chosen.length]);
+        chosen.push(candidate.center);
+      }
+
+      return picked;
     }
 
     const textureLoader = new THREE.TextureLoader();
@@ -777,6 +938,8 @@ export default function GlassUniverse({
 
       glassMaterials.forEach((m) => m.dispose());
       portraitMaterial.dispose();
+      iconMaterials.forEach((m) => m.dispose());
+      iconTextures.forEach((t) => t.dispose());
 
       envMap.dispose();
       pmrem.dispose();
@@ -784,7 +947,7 @@ export default function GlassUniverse({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [showSkillIcons, tint]);
 
   return (
     <div

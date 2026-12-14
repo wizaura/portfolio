@@ -29,6 +29,9 @@
 html {
   background: var(--background);
   scroll-behavior: smooth;
+  /* The site is one fixed screen: no rubber-banding, and no pull-to-refresh
+     when someone swipes down to go to the previous section. */
+  overscroll-behavior: none;
 }
 
 body {

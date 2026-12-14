@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // The glass universe started life at /trial; it is the home page now.
+  async redirects() {
+    return [{ source: "/trial", destination: "/", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {
